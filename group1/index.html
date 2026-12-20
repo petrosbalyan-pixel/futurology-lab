@@ -1,834 +1,2364 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Արագատիպ - Հայերեն տպելու մրցույթ</title>
-  <style>
-    :root {
-      --bg-dark: #0f172a;
-      --bg-card: #1e293b;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Էլ. Տետր | Դպրոցական Թվային Հարթակ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Armenian & Noto Serif Armenian -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800&family=Noto+Serif+Armenian:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Armenian"', 'sans-serif'],
+                        serif: ['"Noto Serif Armenian"', 'serif'],
+                    },
+                    colors: {
+                        burgundy: {
+                            50: '#FDF3F4',
+                            100: '#FAE4E7',
+                            200: '#F4C7CD',
+                            700: '#8A1C28',
+                            800: '#6B0F1A',
+                            900: '#4A0810',
+                            950: '#32040A',
+                        },
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FAF6F0',
+                            200: '#F2EBE1',
+                            300: '#E2D6C5',
+                            400: '#C9B9A3',
+                        },
+                        gold: {
+                            400: '#E5B84B',
+                            500: '#C89624',
+                        },
+                        ink: '#2B1B1D'
+                    }
+                }
+            }
+        }
+    </script>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #2B1B1D;
+            font-family: 'Noto Sans Armenian', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 15px;
-      user-select: none;
-    }
+        .notebook-cover {
+            background-color: #FFFDF9;
+            background-image: radial-gradient(#E2D6C5 1px, transparent 1px);
+            background-size: 20px 20px;
+            border-left: 8px solid #6B0F1A;
+        }
 
-    .container {
-      width: 100%;
-      max-width: 850px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-card);
-      padding: 12px 20px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .title-area h1 {
-      font-size: 1.3rem;
-      color: var(--accent);
-    }
-
-    .title-area span {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-    }
-
-    button {
-      background: var(--accent);
-      color: #0f172a;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.2s;
-      font-size: 0.95rem;
-    }
-
-    button:hover {
-      background: var(--accent-hover);
-      color: #fff;
-    }
-
-    button.secondary {
-      background: #334155;
-      color: var(--text-main);
-    }
-
-    button.secondary:hover {
-      background: #475569;
-    }
-
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      background: var(--bg-card);
-      padding: 12px;
-      border-radius: 12px;
-      text-align: center;
-      border: 1px solid #334155;
-    }
-
-    .stat-box {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: bold;
-      margin-top: 2px;
-    }
-
-    #lives-display {
-      color: var(--danger);
-      letter-spacing: 2px;
-    }
-
-    #level-display {
-      color: var(--warning);
-    }
-
-    #game-arena {
-      position: relative;
-      width: 100%;
-      height: 440px;
-      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 100%);
-      border-radius: 16px;
-      border: 2px solid #334155;
-      overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-    }
-
-    .danger-zone {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 6px;
-      background: linear-gradient(90deg, transparent, var(--danger), transparent);
-      opacity: 0.7;
-    }
-
-    .falling-item {
-      position: absolute;
-      padding: 8px 16px;
-      background: rgba(30, 41, 59, 0.95);
-      border: 2px solid #475569;
-      border-radius: 10px;
-      font-size: 1.4rem;
-      font-weight: bold;
-      letter-spacing: 1px;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      transition: border-color 0.15s, transform 0.1s;
-    }
-
-    .falling-item.active-target {
-      border-color: var(--accent);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
-      z-index: 10;
-      transform: scale(1.06);
-    }
-
-    .typed-part {
-      color: var(--success);
-    }
-
-    .remaining-part {
-      color: var(--text-main);
-    }
-
-    #level-banner {
-      position: absolute;
-      top: 40%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 1.7rem;
-      font-weight: bold;
-      color: var(--warning);
-      background: rgba(15, 23, 42, 0.9);
-      padding: 12px 28px;
-      border-radius: 12px;
-      border: 1px solid var(--warning);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s;
-      z-index: 20;
-      text-align: center;
-    }
-
-    .input-hint {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--bg-card);
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    #current-typing-box {
-      font-size: 1.1rem;
-      font-weight: bold;
-      color: var(--accent);
-    }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.94);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 25px;
-      z-index: 30;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .overlay h2 {
-      font-size: 1.85rem;
-      margin-bottom: 10px;
-      color: var(--accent);
-    }
-
-    .overlay p {
-      color: var(--text-muted);
-      max-width: 500px;
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-
-    .player-input {
-      padding: 10px 15px;
-      border-radius: 8px;
-      border: 2px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 1rem;
-      margin-bottom: 15px;
-      text-align: center;
-      width: 270px;
-      user-select: text;
-    }
-
-    .player-input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .result-card {
-      background: var(--bg-card);
-      border: 1px solid #475569;
-      border-radius: 12px;
-      padding: 18px 25px;
-      margin-bottom: 18px;
-      width: 100%;
-      max-width: 430px;
-    }
-
-    .rank-badge {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--warning);
-      border: 1px solid var(--warning);
-      padding: 5px 14px;
-      border-radius: 20px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      font-size: 1.05rem;
-    }
-
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      text-align: left;
-      font-size: 0.95rem;
-    }
-
-    .result-grid div span {
-      color: var(--text-muted);
-      display: block;
-      font-size: 0.8rem;
-    }
-
-    .share-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    #copy-msg {
-      color: var(--success);
-      font-size: 0.85rem;
-      margin-top: 8px;
-      height: 18px;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
-
-    .shake {
-      animation: shake 0.2s ease-in-out;
-      border-color: var(--danger) !important;
-    }
-  </style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col selection:bg-burgundy-800 selection:text-white">
 
-  <div class="container">
-    <header>
-      <div class="title-area">
-        <h1>⌨️ ԱՐԱԳԱՏԻՊ • Դպրոցական մրցույթ</h1>
-        <span>Տպեք ընկնող տառերն ու բառերը նախքան գետնին հասնելը</span>
-      </div>
-      <div class="controls">
-        <button id="sound-btn" class="secondary" type="button">🔊 Ձայնը՝ Միացված</button>
-        <button id="restart-btn" class="secondary" type="button">↻ Նորից</button>
-      </div>
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-md w-full p-7 shadow-2xl border border-cream-300 fade-in">
+            <h3 id="confirm-title" class="text-xl font-bold text-burgundy-900 mb-2">Հաստատում</h3>
+            <p id="confirm-message" class="text-ink/80 mb-6 text-sm leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-5 py-2.5 rounded-xl border border-cream-300 text-ink font-semibold hover:bg-cream-200 transition">Չեղարկել</button>
+                <button id="confirm-ok-btn" class="px-6 py-2.5 rounded-xl bg-burgundy-800 text-white font-bold hover:bg-burgundy-900 transition shadow-md">Հաստատել</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strict Anti-Cheat Warning Modal for Student -->
+    <div id="anticheat-warning-modal" class="fixed inset-0 bg-burgundy-950/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border-4 border-rose-600 text-center fade-in space-y-5">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto text-3xl font-extrabold">
+                ⚠️
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-rose-800">
+                    Ուշադրությո՛ւն
+                </h3>
+                <p id="anticheat-warning-text" class="text-sm sm:text-base font-bold text-ink leading-relaxed">
+                    Դուք դուրս եկաք ծրագրից: Այս փորձը գրանցվեց և ուղարկվեց ուսուցչին:
+                </p>
+                <p id="anticheat-warning-count" class="text-xs font-extrabold text-rose-700 bg-rose-50 py-2 px-3 rounded-xl border border-rose-200 inline-block">
+                    Գրանցված դուրսգալու փորձեր՝ 1
+                </p>
+            </div>
+            <button type="button" onclick="app.closeAntiCheatModal()"
+                class="w-full py-3.5 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm transition shadow-md">
+                Հասկացա, վերադառնալ աշխատանքին
+            </button>
+        </div>
+    </div>
+
+    <!-- Big 4-Digit Classroom Display Modal (For Smartboard / Projector) -->
+    <div id="big-code-modal" class="fixed inset-0 bg-burgundy-950/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-cream-50 rounded-3xl max-w-xl w-full p-8 sm:p-10 shadow-2xl border-4 border-gold-400 text-center fade-in space-y-6">
+            <span class="inline-block px-4 py-1.5 rounded-full bg-burgundy-100 text-burgundy-900 text-xs sm:text-sm font-extrabold">
+                ՑՈՒՅՑ ՏՎԵՔ ԴԱՍԱՐԱՆԻՆ
+            </span>
+            <div>
+                <p id="big-code-meta" class="text-sm sm:text-base font-bold text-ink/70 mb-2"></p>
+                <div id="big-code-value" class="font-mono text-6xl sm:text-8xl font-extrabold tracking-widest text-burgundy-800 bg-cream-100 py-6 px-4 rounded-3xl border-2 border-cream-300 select-all">
+                    0000
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-ink/70">
+                Աշակերտները իրենց պլանշետներով մտնում են իրենց անվան տակ և գրում այս 4-նիշ կոդը։
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button type="button" id="big-code-copy-btn"
+                    class="px-6 py-3 rounded-2xl bg-cream-200 hover:bg-cream-300 text-burgundy-900 font-bold text-sm transition">
+                    📋 Պատճենել կոդը
+                </button>
+                <button type="button" onclick="app.closeBigCodeModal()"
+                    class="px-8 py-3 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm transition">
+                    Փակել պատուհանը
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOP NAVIGATION HEADER WITH CLICKABLE "Էլ. Տետր" LOGO -->
+    <header class="bg-burgundy-900 text-cream-100 shadow-md sticky top-0 z-40 border-b border-burgundy-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Clickable Logo -> Always returns directly to Page 1 ("Ուսուցիչ թե Աշակերտ") -->
+            <button type="button" onclick="app.resetToFirstPage()" title="Վերադառնալ սկզբնական էջ"
+                class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-burgundy-800 group-hover:bg-burgundy-700 border border-gold-400/60 flex items-center justify-center shadow-inner transition">
+                    <!-- Notebook / Book Icon -->
+                    <svg class="w-6 h-6 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-white group-hover:text-gold-400 transition block leading-none">
+                        Էլ. Տետր
+                    </span>
+                    <span class="text-[11px] text-cream-300 mt-1 block">Գլխավոր էջ</span>
+                </div>
+            </button>
+
+            <!-- Right Context Controls -->
+            <div id="header-actions"></div>
+        </div>
     </header>
 
-    <div class="stats-bar">
-      <div class="stat-box">
-        <span class="stat-label">Միավոր</span>
-        <span class="stat-value" id="score-display">0</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Փուլ</span>
-        <span class="stat-value" id="level-display">1 • Տառեր</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Ժամանակ</span>
-        <span class="stat-value" id="time-display">00:00</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Ճշտություն</span>
-        <span class="stat-value" id="accuracy-display">100%</span>
-      </div>
-      <div class="stat-box">
-        <span class="stat-label">Կյանք</span>
-        <span class="stat-value" id="lives-display">♥♥♥♥♥</span>
-      </div>
-    </div>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="app-root" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 flex flex-col justify-center">
+        <!-- Dynamic Views -->
+    </main>
 
-    <div id="game-arena">
-      <div id="level-banner">Փուլ 1. Հայերեն տառեր</div>
-      <div class="danger-zone"></div>
+    <!-- FOOTER -->
+    <footer class="py-4 text-center text-xs text-ink/60 border-t border-cream-300 bg-cream-200/50">
+        «Էլ. Տետր» • Պարզ, խելացի և առանց թղթի դպրոցական հարթակ
+    </footer>
 
-      <div id="start-overlay" class="overlay">
-        <h2>Պատրա՞ստ ես մրցույթին</h2>
-        <p>Խաղը սկսվում է առանձին տառերից, ապա անցնում է բառերի և բառակապակցությունների։ Միացրու <strong>հայերեն ստեղնաշարը</strong> և սկսիր։</p>
-        <input type="text" id="player-name" class="player-input" placeholder="Գրիր քո անունը (օր.՝ Արամ 7ա)" maxlength="25" />
-        <button id="start-btn" type="button" style="font-size: 1.1rem; padding: 12px 30px;">▶ Սկսել խաղը</button>
-      </div>
+    <script>
+        /**
+         * ՀԱՅԿԱԿԱՆ ԴՊՐՈՑԱԿԱՆ ԱՌԱՐԿԱՆԵՐ, ԴԱՍԱՐԱՆՆԵՐ ԵՎ ԱՇԽԱՏԱՆՔԻ ՏԵՍԱԿՆԵՐ
+         */
+        const SCHOOL_SUBJECTS = [
+            'Մաթեմատիկա',
+            'Հայոց լեզու',
+            'Գրականություն',
+            'Հայոց պատմություն',
+            'Անգլերեն',
+            'Ռուսաց լեզու',
+            'Ֆիզիկա',
+            'Քիմիա',
+            'Կենսաբանություն',
+            'Աշխարհագրություն',
+            'Ինֆորմատիկա',
+            'Հասարակագիտություն'
+        ];
 
-      <div id="gameover-overlay" class="overlay hidden">
-        <h2>Խաղն ավարտվեց</h2>
-        <div class="result-card">
-          <div class="rank-badge" id="rank-text">🏅 Սկսնակ տպող</div>
-          <div class="result-grid">
-            <div><span>Մասնակից</span><strong id="res-name">Անանուն</strong></div>
-            <div><span>Վերջնական միավոր</span><strong id="res-score" style="color: var(--accent);">0</strong></div>
-            <div><span>Տևողություն</span><strong id="res-time">00:00</strong></div>
-            <div><span>Ճշտություն</span><strong id="res-acc">100%</strong></div>
-            <div><span>Հավաքած բառեր/տառեր</span><strong id="res-words">0</strong></div>
-            <div><span>Հասած փուլ</span><strong id="res-level">1</strong></div>
-          </div>
-        </div>
-        <div class="share-actions">
-          <button id="copy-result-btn" type="button">📋 Պատճենել արդյունքը (կիսվելու համար)</button>
-          <button id="play-again-btn" class="secondary" type="button">↻ Խաղալ նորից</button>
-        </div>
-        <div id="copy-msg"></div>
-      </div>
-    </div>
+        const SCHOOL_CLASSES = [
+            '5-րդ Ա', '5-րդ Բ',
+            '6-րդ Ա', '6-րդ Բ',
+            '7-րդ Ա', '7-րդ Բ',
+            '8-րդ Ա', '8-րդ Բ',
+            '9-րդ Ա', '9-րդ Բ',
+            '10-րդ Ա', '10-րդ Բ',
+            '11-րդ Ա', '11-րդ Բ',
+            '12-րդ Ա', '12-րդ Բ'
+        ];
 
-    <div class="input-hint">
-      <span>Ակտիվ բառ՝ <strong id="current-typing-box">—</strong></span>
-      <span>Հուշում. Բացատի (Space) փոխարեն պարզապես սեղմեք Space ստեղնը</span>
-    </div>
-  </div>
+        const WORK_TYPES = [
+            'Թեմատիկ աշխատանք',
+            'Գործնական աշխատանք',
+            'Ամփոփիչ գրավոր աշխատանք',
+            'Ձևավորող գնահատման թեստ',
+            'Հայտորոշիչ թեստ',
+            'Կիսամյակային ամփոփիչ'
+        ];
 
-  <script>
-    const STAGES = [
-      {
-        name: "1 • Տառեր",
-        banner: "Փուլ 1. Հայերեն տառեր",
-        minScore: 0,
-        spawnInterval: 1700,
-        baseSpeed: 0.75,
-        items: [
-          "ա", "բ", "գ", "դ", "ե", "զ", "է", "ը", "թ", "ժ", "ի", "լ", "խ", "ծ",
-          "կ", "հ", "ձ", "ղ", "ճ", "մ", "յ", "ն", "շ", "ո", "չ", "պ", "ջ", "ռ",
-          "ս", "վ", "տ", "ր", "ց", "ու", "փ", "ք", "և", "օ", "ֆ"
-        ]
-      },
-      {
-        name: "2 • Կարճ բառեր",
-        banner: "Փուլ 2. Կարճ բառեր",
-        minScore: 150,
-        spawnInterval: 2100,
-        baseSpeed: 0.85,
-        items: [
-          "տուն", "ջուր", "հաց", "գիրք", "դաս", "արև", "լուսին", "ծառ", "ծաղիկ",
-          "սար", "գետ", "ծով", "քար", "հող", "օդ", "կրակ", "ձյուն", "անձրև",
-          "դպրոց", "գրիչ", "տետր", "սեղան", "աթոռ", "պատուհան", "դուռ", "ժամ",
-          "օր", "գիշեր", "աստղ", "ամպ", "քամի", "գարուն", "ամառ", "աշուն", "ձմեռ"
-        ]
-      },
-      {
-        name: "3 • Երկար բառեր",
-        banner: "Փուլ 3. Բարդ բառեր",
-        minScore: 450,
-        spawnInterval: 2500,
-        baseSpeed: 0.95,
-        items: [
-          "Հայաստան", "Երևան", "ուսուցիչ", "աշակերտ", "գիտելիք", "համակարգիչ",
-          "ստեղնաշար", "գրադարան", "ընկերություն", "հաղթանակ", "մրցույթ",
-          "ճանապարհ", "երջանկություն", "մայրենի", "այբուբեն", "Մեսրոպ",
-          "Մաշտոց", "պատմություն", "մշակույթ", "բնություն", "արագություն",
-          "ուշադրություն", "աշխատանք", "նպատակ", "ապագա", "հայրենիք"
-        ]
-      },
-      {
-        name: "4 • Բառակապակցություններ",
-        banner: "Փուլ 4. Բառակապակցություններ",
-        minScore: 900,
-        spawnInterval: 3100,
-        baseSpeed: 1.0,
-        items: [
-          "բարի լույս", "հայոց լեզու", "մայրենի խոսք", "արագ տպել",
-          "կապույտ երկինք", "պայծառ արև", "իմ դպրոցը", "լավ ընկեր",
-          "ոսկե աշուն", "սպիտակ ձյուն", "բարձր սարեր", "մաքուր ջուր",
-          "նոր գիտելիք", "խելացի միտք", "հայկական տառեր", "մեծ հաղթանակ",
-          "արագ մտածել", "ճիշտ գրել", "Սևանա լիճ", "Արարատ լեռ"
-        ]
-      }
-    ];
+        const ALL_VARIANTS = ['Ա', 'Բ', 'Գ', 'Դ'];
+        const SCHOOL_SECRET_CODE = '2014';
 
-    class SoundEffects {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-      }
+        /**
+         * ԽԵԼԱՑԻ AI ՇԱՐԺԻՉ (Թեմայի վավերացում + Դասագրքային հարցերի կազմում Ա, Բ, Գ, Դ տարբերակներով)
+         */
+        class SmartAIEngine {
+            /**
+             * Ստուգում է՝ արդյոք գրված թեման իմաստալից դասագրքային թեմա է, թե պատահական/անկապ տառեր
+             */
+            static validateTopic(topic) {
+                const clean = (topic || '').trim();
+                if (clean.length < 3) {
+                    return {
+                        valid: false,
+                        reason: 'Թեմայի անվանումը շատ կարճ է։ Խնդրում ենք գրել դասագրքի իրական թեմա (օրինակ՝ «Քառակուսի հավասարումներ» կամ «Ավարայրի ճակատամարտ»):'
+                    };
+                }
 
-      init() {
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-              this.ctx = new AudioCtx();
+                // Must contain Armenian, Cyrillic, or Latin letters
+                const lettersOnly = clean.replace(/[^ա-ֆԱ-Ֆևa-zA-Zа-яА-Я]/g, '');
+                if (lettersOnly.length < 3) {
+                    return {
+                        valid: false,
+                        reason: 'Խնդրում ենք գրել բառերով ձևակերպված դասագրքային թեմա, ոչ թե միայն թվեր կամ նշաններ։'
+                    };
+                }
+
+                // Check repeated identical characters like "aaaa", "բբբբ", "1111"
+                if (/(.)\1{3,}/i.test(clean)) {
+                    return {
+                        valid: false,
+                        reason: 'Նկատվեցին կրկնվող պատահական տառեր։ Խնդրում ենք գրել իրական դասագրքային թեմա։'
+                    };
+                }
+
+                // Check for Armenian vowels (ա, ե, է, ը, ի, ո, օ, ու) or Latin/Russian vowels so keyboard mash like "քվերտյ" or "sdfghj" is caught
+                const hasArmenian = /[ա-ֆԱ-Ֆև]/.test(clean);
+                if (hasArmenian) {
+                    const armVowels = clean.match(/[աեէըիոօուԱԵԷԸԻՈՕՈՒ]/g) || [];
+                    if (armVowels.length === 0) {
+                        return {
+                            valid: false,
+                            reason: 'Գրված բառը հայերեն իմաստալից թեմայի չի նմանվում։ Խնդրում ենք գրել դասագրքի թեման։'
+                        };
+                    }
+                    // Detect common Armenian keyboard mash patterns (e.g., "ֆգհջկլ", "քվերտ")
+                    const mashPatterns = ['ֆգհ', 'ջկլ', 'քվեր', 'ասդֆ', 'զխցվ'];
+                    const lower = clean.toLowerCase();
+                    if (mashPatterns.some(p => lower.includes(p))) {
+                        return {
+                            valid: false,
+                            reason: 'Խնդրում ենք մի գրեք պատահական ստեղներ. մուտքագրեք դասի իրական թեման։'
+                        };
+                    }
+                } else {
+                    const engVowels = clean.match(/[aeiouyаеёиоуыэюя]/gi) || [];
+                    if (engVowels.length === 0) {
+                        return {
+                            valid: false,
+                            reason: 'Խնդրում ենք գրել իմաստալից դասագրքային թեմա։'
+                        };
+                    }
+                }
+
+                return { valid: true };
             }
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
-        } catch (err) {
-          // Անտեսել ձայնային սխալները, որպեսզի խաղը չկանգնի
+
+            static async generateVariants({ subject, grade, workType, topic, variants, count = 5 }) {
+                await new Promise(r => setTimeout(r, 500));
+                const result = {};
+
+                variants.forEach((vLabel, vIdx) => {
+                    const vOffset = vIdx + 1;
+                    const questions = [];
+                    for (let i = 0; i < count; i++) {
+                        questions.push(this.createTextbookQuestion(subject, grade, topic, vLabel, vOffset, i + 1));
+                    }
+                    result[vLabel] = questions;
+                });
+
+                return result;
+            }
+
+            static createTextbookQuestion(subject, grade, topic, variant, vOffset, qNum) {
+                const seed = vOffset * 13 + qNum * 5;
+
+                if (subject === 'Մաթեմատիկա') {
+                    const a = vOffset + 2;
+                    const x = (qNum + vOffset) * 3;
+                    const b = qNum * 4 + vOffset;
+                    const c = a * x + b;
+
+                    if (qNum % 2 === 1) {
+                        const opts = [`x = ${x}`, `x = ${x + 3}`, `x = ${Math.max(1, x - 2)}`, `x = ${x + vOffset + 4}`];
+                        const sh = this.shuffleWithSeed(opts, seed);
+                        return {
+                            id: `q_${variant}_${qNum}`,
+                            text: `«${topic}» (${grade}). Լուծել հավասարումը՝  ${a}x + ${b} = ${c}`,
+                            options: sh.options,
+                            correctIndex: sh.correctIndex,
+                            explanation: `${c}-ից հանում ենք ${b} (${c - b}) և բաժանում ${a}-ի վրա՝ ստանում ենք x = ${x}։`
+                        };
+                    } else {
+                        const pct = vOffset * 10 + 10;
+                        const num = (qNum + 1) * 40;
+                        const ans = (num * pct) / 100;
+                        const opts = [`${ans}`, `${ans + 12}`, `${Math.max(2, ans - 8)}`, `${ans + 20}`];
+                        const sh = this.shuffleWithSeed(opts, seed);
+                        return {
+                            id: `q_${variant}_${qNum}`,
+                            text: `«${topic}» (${grade}). Գտնել ${num} թվի ${pct}%-ը։`,
+                            options: sh.options,
+                            correctIndex: sh.correctIndex,
+                            explanation: `${num} × ${pct} ÷ 100 = ${ans}։`
+                        };
+                    }
+                }
+
+                if (subject === 'Հայոց լեզու') {
+                    const items = [
+                        {
+                            text: `«${topic}». Նշված բառերից որո՞ւմ է բառամիջում գրվում «ե» տառը։`,
+                            options: ['ամենաերկար', 'այսօր', 'որևէ', 'անէական'],
+                            explanation: '«Ամենաերկար» բառի արմատը «երկար»-ն է, ուստի բառամիջում գրվում է «ե»։'
+                        },
+                        {
+                            text: `«${topic}». Ո՞ր շարքի բոլոր բառերն են գրվում միասին։`,
+                            options: ['քսանհինգ, բարձրահասակ, գլուխկոնծի', 'տուն-թանգարան, հյուսիս-արևելք', 'մեկ-մեկ, արագ-արագ', 'փոխ-նախագահ, կիլոմետր-ժամ'],
+                            explanation: 'Բարդ բառերը՝ «քսանհինգ», «բարձրահասակ», «գլուխկոնծի», գրվում են միասին։'
+                        },
+                        {
+                            text: `«${topic}». Ո՞ր հոլովն է պատասխանում «ո՞ւմով, ինչո՞վ» հարցերին։`,
+                            options: ['Գործիական հոլով', 'Սեռական հոլով', 'Բացառական հոլով', 'Տրական հոլով'],
+                            explanation: 'Գործիական հոլովը ցույց է տալիս գործողության միջոցը և պատասխանում է «ինչո՞վ» հարցին։'
+                        },
+                        {
+                            text: `«${topic}». Ընտրել «իմաստուն» բառի հոմանիշը։`,
+                            options: ['խելացի', 'անփորձ', 'շտապող', 'լռակյաց'],
+                            explanation: '«Իմաստուն» և «խելացի» բառերը մոտ իմաստ ունեցող հոմանիշներ են։'
+                        },
+                        {
+                            text: `«${topic}». Նախադասության գլխավոր անդամներն են՝`,
+                            options: ['ենթական և ստորոգյալը', 'որոշիչը և հատկացուցիչը', 'խնդիրը և պարագան', 'կոչականը և միջարկությունը'],
+                            explanation: 'Նախադասության քերականական հիմքը կազմում են ենթական և ստորոգյալը։'
+                        }
+                    ];
+                    const item = items[(seed) % items.length];
+                    const sh = this.shuffleWithSeed(item.options, seed);
+                    return { id: `q_${variant}_${qNum}`, text: item.text, options: sh.options, correctIndex: sh.correctIndex, explanation: item.explanation };
+                }
+
+                if (subject === 'Հայոց պատմություն') {
+                    const items = [
+                        {
+                            text: `«${topic}». Ե՞րբ է տեղի ունեցել Ավարայրի ճակատամարտը։`,
+                            options: ['451 թ. մայիսի 26-ին', '301 թ. գարնանը', '405 թ. աշնանը', '484 թ. ամռանը'],
+                            explanation: 'Ավարայրի ճակատամարտը տեղի է ունեցել 451 թ. մայիսի 26-ին՝ Վարդան Մամիկոնյանի գլխավորությամբ։'
+                        },
+                        {
+                            text: `«${topic}». Ո՞վ է ստեղծել հայոց գրերը 405 թվականին։`,
+                            options: ['Մեսրոպ Մաշտոցը', 'Սահակ Պարթևը', 'Մովսես Խորենացին', 'Արտաշես Ա-ն'],
+                            explanation: '405 թ. Մեսրոպ Մաշտոցը ստեղծեց հայոց այբուբենը։'
+                        },
+                        {
+                            text: `«${topic}». Ո՞ր արքայի օրոք Մեծ Հայքը դարձավ հզորագույն տերություն («Ծովից ծով Հայաստան»)։`,
+                            options: ['Տիգրան Բ Մեծ', 'Աշոտ Ա Բագրատունի', 'Տրդատ Գ Մեծ', 'Պապ թագավոր'],
+                            explanation: 'Տիգրան Բ Մեծի (Ք.ա. 95–55 թթ.) օրոք Հայաստանը հասավ իր հզորության գագաթնակետին։'
+                        },
+                        {
+                            text: `«${topic}». Ե՞րբ Հայաստանում քրիստոնեությունը հռչակվեց պետական կրոն։`,
+                            options: ['301 թվականին', '387 թվականին', '428 թվականին', '885 թվականին'],
+                            explanation: '301 թ. Տրդատ Գ Մեծը և Գրիգոր Լուսավորիչը քրիստոնեությունը հռչակեցին պետական կրոն։'
+                        },
+                        {
+                            text: `«${topic}». Ո՞ր քաղաքը հիմնադրեց Արտաշես Ա-ն որպես Մեծ Հայքի նոր մայրաքաղաք։`,
+                            options: ['Արտաշատը', 'Տիգրանակերտը', 'Անին', 'Դվինը'],
+                            explanation: 'Արտաշես Ա-ն Արաքս և Մեծամոր գետերի միախառնման վայրում կառուցեց Արտաշատ մայրաքաղաքը։'
+                        }
+                    ];
+                    const item = items[(seed) % items.length];
+                    const sh = this.shuffleWithSeed(item.options, seed);
+                    return { id: `q_${variant}_${qNum}`, text: item.text, options: sh.options, correctIndex: sh.correctIndex, explanation: item.explanation };
+                }
+
+                if (subject === 'Ֆիզիկա') {
+                    const v = (vOffset + 1) * 6;
+                    const t = qNum + 2;
+                    const s = v * t;
+                    const opts = [`${s} մ`, `${v + t} մ`, `${s + 15} մ`, `${Math.max(4, s - 8)} մ`];
+                    const sh = this.shuffleWithSeed(opts, seed);
+                    return {
+                        id: `q_${variant}_${qNum}`,
+                        text: `«${topic}» (${grade}). Մարմինը շարժվում է հավասարաչափ՝ ${v} մ/վ արագությամբ։ Որքա՞ն ճանապարհ կանցնի այն ${t} վայրկյանում։`,
+                        options: sh.options,
+                        correctIndex: sh.correctIndex,
+                        explanation: `Հավասարաչափ շարժման ճանապարհը հաշվվում է S = v × t բանաձևով՝ ${v} × ${t} = ${s} մ։`
+                    };
+                }
+
+                // Դասագրքային ընդհանուր հարցեր մյուս բոլոր առարկաների համար
+                const templates = [
+                    {
+                        text: `«${topic}» (${subject}, ${grade} դասագիրք). Ո՞ր պնդումն է ճիշտ բնութագրում ուսումնասիրվող թեմայի հիմնական օրինաչափությունը (Տարբերակ ${variant})։`,
+                        options: [
+                            `Հիմնական հասկացությունների տրամաբանական կապը և կիրառությունը դասագրքային խնդիրներում`,
+                            `Միայն երկրորդական փաստերի թվարկումը՝ առանց վերլուծության`,
+                            `Թեմային չառնչվող երևույթների նկարագրությունը`,
+                            `Բացառապես արտաքին նշանների հիշողությունը`
+                        ],
+                        explanation: `«${topic}» թեմայի գլխավոր նպատակը հիմնական օրինաչափությունների ճիշտ ըմբռնումն ու կիրառումն է։`
+                    },
+                    {
+                        text: `«${topic}» (${subject}). Ո՞ր քայլն է առաջնային դասագրքի առաջադրանքը ճիշտ կատարելու համար (Տարբերակ ${variant}, հարց ${qNum})։`,
+                        options: [
+                            `Տվյալների համակարգումը և համապատասխան կանոնի ընտրությունը`,
+                            `Առանց պայմանները կարդալու պատասխանի ընտրությունը`,
+                            `Հիմնական եզրույթների անտեսումը`,
+                            `Միայն վերջնական պատասխանի գրառումը՝ առանց հիմնավորման`
+                        ],
+                        explanation: `Ցանկացած առաջադրանք լուծելիս նախ պետք է համակարգել տվյալները և կիրառել համապատասխան կանոնը։`
+                    },
+                    {
+                        text: `«${topic}» (${subject}, ${grade}). Ինչպե՞ս է դրսևորվում այս թեմայի գործնական նշանակությունը (Տարբերակ ${variant})։`,
+                        options: [
+                            `Օգնում է բացատրել երևույթների պատճառահետևանքային կապերը`,
+                            `Որևէ կապ չունի առարկայի մյուս բաժինների հետ`,
+                            `Կիրառվում է միայն լրացուցիչ ընթերցանության մեջ`,
+                            `Փոխարինում է դասագրքի բոլոր նախորդ բաժիններին`
+                        ],
+                        explanation: `«${topic}» թեման կարևոր հիմք է առարկայի հաջորդ բաժինները հասկանալու համար։`
+                    }
+                ];
+
+                const chosen = templates[(seed) % templates.length];
+                const sh = this.shuffleWithSeed(chosen.options, seed);
+                return {
+                    id: `q_${variant}_${qNum}`,
+                    text: chosen.text,
+                    options: sh.options,
+                    correctIndex: sh.correctIndex,
+                    explanation: chosen.explanation
+                };
+            }
+
+            static shuffleWithSeed(options, seed) {
+                const len = options.length;
+                const shift = ((seed % len) + len) % len;
+                const rotated = [];
+                let newCorrect = 0;
+                for (let i = 0; i < len; i++) {
+                    const oldIdx = (i + shift) % len;
+                    rotated.push(options[oldIdx]);
+                    if (oldIdx === 0) newCorrect = i;
+                }
+                return { options: rotated, correctIndex: newCorrect };
+            }
         }
-      }
 
-      playTone(freq, type, duration, vol = 0.08) {
-        if (!this.enabled) return;
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + duration);
-        } catch (err) {}
-      }
+        /**
+         * ՀԻՄՆԱԿԱՆ ԾՐԱԳՐԱՅԻՆ ԿԱՌԱՎԱՐԻՉ («Էլ. Տետր»)
+         */
+        class ElTetrApp {
+            constructor() {
+                this.loadDB();
+                this.screen = 'role-select'; // 'role-select' | 'teacher-auth' | 'teacher-app' | 'student-classes' | 'student-roster' | 'student-app'
+                this.session = null;
 
-      typeOk() { this.playTone(620, 'sine', 0.06, 0.05); }
-      wordDone() {
-        this.playTone(523.25, 'triangle', 0.1, 0.08);
-        setTimeout(() => this.playTone(659.25, 'triangle', 0.14, 0.08), 60);
-      }
-      levelUp() {
-        this.playTone(440, 'sine', 0.12, 0.09);
-        setTimeout(() => this.playTone(554.37, 'sine', 0.12, 0.09), 100);
-        setTimeout(() => this.playTone(659.25, 'sine', 0.2, 0.09), 200);
-      }
-      error() { this.playTone(190, 'sawtooth', 0.12, 0.05); }
-      miss() { this.playTone(140, 'triangle', 0.25, 0.1); }
-    }
+                // Teacher states
+                this.teacherTab = 'roster'; // 'roster' | 'create' | 'integrity' | 'gradebook'
+                this.rosterSelectedClass = '9-րդ Բ';
+                this.selectedVariants = ['Ա', 'Բ'];
+                this.generatedDraft = null;
+                this.activeDraftVariant = 'Ա';
+                this.isGeneratingAI = false;
 
-    const sfx = new SoundEffects();
+                // Student states
+                this.selectedStudentClass = null;
+                this.loginTargetStudent = null; // Student object clicked from class roster
+                this.showQuickAddStudent = false;
+                this.activeExam = null;
+                this.lastResultReport = null;
+                this.timerInterval = null;
+                this.lastBlurTimestamp = 0;
 
-    const arena = document.getElementById('game-arena');
-    const scoreEl = document.getElementById('score-display');
-    const levelEl = document.getElementById('level-display');
-    const timeEl = document.getElementById('time-display');
-    const accEl = document.getElementById('accuracy-display');
-    const livesEl = document.getElementById('lives-display');
-    const bannerEl = document.getElementById('level-banner');
-    const typingBoxEl = document.getElementById('current-typing-box');
+                this.bindAntiCheat();
+                this.bindCrossTabSync();
+                this.render();
+            }
 
-    let isRunning = false;
-    let score = 0;
-    let lives = 5;
-    let currentStageIdx = 0;
-    let activeWords = [];
-    let lockedWord = null;
-    let totalKeystrokes = 0;
-    let correctKeystrokes = 0;
-    let completedCount = 0;
-    let elapsedSeconds = 0;
+            loadDB() {
+                try {
+                    const raw = localStorage.getItem('eltetr_v4_simple');
+                    if (raw) {
+                        this.db = JSON.parse(raw);
+                        if (!this.db.integrityAlerts) this.db.integrityAlerts = [];
+                    } else {
+                        // Clean database with zero pre-filled dummy examples
+                        this.db = {
+                            teacher: null,          // Saved single/main teacher profile for one-click login
+                            teachers: [],           // List of registered teachers
+                            students: [],           // [{ id, fullName, className, code }]
+                            works: [],              // [{ id, code4, teacherName, subject, grade, workType, date, topic, variantsMap, nextVariantPtr }]
+                            submissions: [],        // [{ id, studentId, studentName, className, workCode, workType, subject, topic, variant, date, score, maxScore, grade10, aiReview, approvedByTeacher, tabSwitches, exitTimestamps }]
+                            integrityAlerts: []     // [{ id, studentId, studentName, className, workCode, workType, subject, topic, count, timestamps }]
+                        };
+                        this.saveDB();
+                    }
+                } catch (e) {
+                    this.db = { teacher: null, teachers: [], students: [], works: [], submissions: [], integrityAlerts: [] };
+                }
+            }
 
-    let animFrameId = null;
-    let spawnTimerId = null;
-    let clockTimerId = null;
+            saveDB() {
+                try {
+                    localStorage.setItem('eltetr_v4_simple', JSON.stringify(this.db));
+                } catch (e) {
+                    this.toast('Տվյալների պահպանման սխալ։', 'error');
+                }
+            }
 
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
+            // Clicking "Էլ. Տետր" logo from ANY page returns directly to Page 1 ("Ուսուցիչ թե Աշակերտ")
+            resetToFirstPage() {
+                const goHome = () => {
+                    this.stopExamTimer();
+                    this.closeAntiCheatModal();
+                    this.activeExam = null;
+                    this.lastResultReport = null;
+                    this.loginTargetStudent = null;
+                    this.showQuickAddStudent = false;
+                    this.session = null;
+                    this.screen = 'role-select';
+                    this.render();
+                };
 
-    function showBanner(text) {
-      bannerEl.textContent = text;
-      bannerEl.style.opacity = '1';
-      setTimeout(() => { bannerEl.style.opacity = '0'; }, 1800);
-    }
+                if (this.activeExam) {
+                    this.confirmAction(
+                        'Վերադառնա՞լ գլխավոր էջ',
+                        'Դուք այժմ աշխատանք եք կատարում։ Եթե դուրս գաք, ընթացիկ պատասխանները չեն պահպանվի։',
+                        goHome
+                    );
+                } else {
+                    goHome();
+                }
+            }
 
-    function updateStatsUI() {
-      scoreEl.textContent = score;
-      levelEl.textContent = STAGES[currentStageIdx].name;
-      livesEl.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, 5 - lives));
-      const acc = totalKeystrokes === 0 ? 100 : Math.round((correctKeystrokes / totalKeystrokes) * 100);
-      accEl.textContent = `${acc}%`;
-      typingBoxEl.textContent = lockedWord ? lockedWord.text : '—';
-    }
+            bindCrossTabSync() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'eltetr_v4_simple') {
+                        this.loadDB();
+                        if (this.screen === 'teacher-app') {
+                            this.render();
+                        }
+                    }
+                });
+            }
 
-    function checkStageProgression() {
-      for (let i = STAGES.length - 1; i >= 0; i--) {
-        if (score >= STAGES[i].minScore) {
-          if (i > currentStageIdx) {
-            currentStageIdx = i;
-            sfx.levelUp();
-            showBanner(STAGES[currentStageIdx].banner);
-            resetSpawner();
-          }
-          break;
+            bindAntiCheat() {
+                const triggerExitViolation = () => {
+                    if (!this.activeExam || !this.session || this.session.role !== 'student') return;
+
+                    // Prevent double-counting when both blur and visibilitychange fire together
+                    const now = Date.now();
+                    if (now - this.lastBlurTimestamp < 1200) return;
+                    this.lastBlurTimestamp = now;
+
+                    this.activeExam.tabSwitches += 1;
+                    const timeStr = new Date().toLocaleTimeString('hy-AM', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    if (!this.activeExam.exitTimestamps) this.activeExam.exitTimestamps = [];
+                    this.activeExam.exitTimestamps.push(timeStr);
+
+                    // Immediately log violation into shared localStorage so Teacher sees live alert
+                    this.recordIntegrityViolation(
+                        this.session.user,
+                        this.activeExam.work,
+                        this.activeExam.tabSwitches,
+                        timeStr
+                    );
+
+                    // Show strict warning modal to student
+                    this.openAntiCheatModal(this.activeExam.tabSwitches);
+
+                    const badge = document.getElementById('anticheat-badge');
+                    if (badge) {
+                        badge.textContent = `⚠️ Դուրս է եկել ծրագրից (${this.activeExam.tabSwitches} անգամ)`;
+                        badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-extrabold';
+                    }
+                };
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        triggerExitViolation();
+                    }
+                });
+
+                window.addEventListener('blur', () => {
+                    triggerExitViolation();
+                });
+            }
+
+            recordIntegrityViolation(student, work, count, timeStr) {
+                if (!this.db.integrityAlerts) this.db.integrityAlerts = [];
+                let existing = this.db.integrityAlerts.find(
+                    a => a.studentId === student.id && a.workCode === work.code4
+                );
+
+                if (existing) {
+                    existing.count = count;
+                    existing.timestamps.push(timeStr);
+                    existing.lastTime = timeStr;
+                } else {
+                    this.db.integrityAlerts.push({
+                        id: 'alert_' + Date.now(),
+                        studentId: student.id,
+                        studentName: student.fullName,
+                        className: student.className,
+                        workCode: work.code4,
+                        workType: work.workType,
+                        subject: work.subject,
+                        topic: work.topic,
+                        count: count,
+                        timestamps: [timeStr],
+                        lastTime: timeStr
+                    });
+                }
+                this.saveDB();
+            }
+
+            openAntiCheatModal(count) {
+                const modal = document.getElementById('anticheat-warning-modal');
+                const countEl = document.getElementById('anticheat-warning-count');
+                if (countEl) {
+                    countEl.textContent = `Գրանցված դուրսգալու փորձեր՝ ${count} անգամ`;
+                }
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+
+            closeAntiCheatModal() {
+                const modal = document.getElementById('anticheat-warning-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            toast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                const styles = {
+                    success: 'bg-emerald-900 text-white border-emerald-700',
+                    error: 'bg-burgundy-900 text-white border-burgundy-700',
+                    info: 'bg-stone-800 text-white border-stone-600'
+                };
+                el.className = `pointer-events-auto px-4 py-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium fade-in flex items-start gap-2.5 ${styles[type] || styles.info}`;
+                el.innerHTML = `<span class="font-bold mt-0.5">${type === 'success' ? '✓' : type === 'error' ? '!' : '•'}</span><span>${this.esc(message)}</span>`;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => el.remove(), 300);
+                }, 4000);
+            }
+
+            confirmAction(title, message, onOk) {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const okBtn = document.getElementById('confirm-ok-btn');
+                const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+                const close = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    okBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                };
+
+                cancelBtn.onclick = close;
+                okBtn.onclick = () => {
+                    close();
+                    onOk();
+                };
+            }
+
+            openBigCodeModal(code4, metaText) {
+                const modal = document.getElementById('big-code-modal');
+                document.getElementById('big-code-value').textContent = code4;
+                document.getElementById('big-code-meta').textContent = metaText;
+                document.getElementById('big-code-copy-btn').onclick = () => this.copyText(code4);
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            closeBigCodeModal() {
+                const modal = document.getElementById('big-code-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            copyText(text) {
+                const inp = document.createElement('input');
+                inp.value = text;
+                document.body.appendChild(inp);
+                inp.select();
+                document.execCommand('copy');
+                document.body.removeChild(inp);
+                this.toast(`Կոդը պատճենվեց՝ ${text}`, 'success');
+            }
+
+            renderHeader() {
+                const actions = document.getElementById('header-actions');
+                if (!this.session) {
+                    actions.innerHTML = `
+                        <span class="text-xs font-bold text-gold-400 bg-burgundy-800 px-3.5 py-1.5 rounded-full border border-burgundy-700">
+                            Դպրոցական Հարթակ
+                        </span>
+                    `;
+                    return;
+                }
+
+                if (this.session.role === 'teacher') {
+                    const t = this.session.user;
+                    actions.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="text-right hidden sm:block">
+                                <div class="text-sm font-bold text-white">${this.esc(t.fullName)}</div>
+                                <div class="text-xs text-gold-400">${this.esc(t.subject)}</div>
+                            </div>
+                            <button onclick="app.resetToFirstPage()"
+                                class="px-4 py-2 rounded-xl bg-burgundy-800 hover:bg-burgundy-700 border border-burgundy-700 text-xs sm:text-sm font-bold text-white transition">
+                                Դուրս գալ
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    const s = this.session.user;
+                    actions.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="text-right hidden sm:block">
+                                <div class="text-sm font-bold text-white">${this.esc(s.fullName)}</div>
+                                <div class="text-xs text-gold-400">${this.esc(s.className)} դասարան</div>
+                            </div>
+                            <button onclick="app.resetToFirstPage()"
+                                class="px-4 py-2 rounded-xl bg-burgundy-800 hover:bg-burgundy-700 border border-burgundy-700 text-xs sm:text-sm font-bold text-white transition">
+                                Դուրս գալ
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            render() {
+                this.renderHeader();
+                const root = document.getElementById('app-root');
+
+                switch (this.screen) {
+                    case 'role-select':
+                        root.innerHTML = this.renderPage1RoleSelect();
+                        break;
+                    case 'teacher-auth':
+                        root.innerHTML = this.renderTeacherAuth();
+                        this.bindTeacherAuthEvents();
+                        break;
+                    case 'teacher-app':
+                        root.innerHTML = this.renderTeacherApp();
+                        this.bindTeacherAppEvents();
+                        break;
+                    case 'student-classes':
+                        root.innerHTML = this.renderStudentClassPicker();
+                        break;
+                    case 'student-roster':
+                        root.innerHTML = this.renderStudentClassRoster();
+                        this.bindStudentRosterEvents();
+                        break;
+                    case 'student-app':
+                        root.innerHTML = this.renderStudentDashboard();
+                        this.bindStudentDashboardEvents();
+                        break;
+                }
+            }
+
+            // =========================================================
+            // ԷՋ 1՝ «Ես Ուսուցիչ եմ» կամ «Ես Աշակերտ եմ» ընտրություն
+            // =========================================================
+            renderPage1RoleSelect() {
+                return `
+                <div class="max-w-3xl mx-auto w-full fade-in py-4 sm:py-8">
+                    <div class="text-center mb-8 sm:mb-10 space-y-2">
+                        <span class="inline-block px-4 py-1.5 rounded-full bg-burgundy-100 text-burgundy-900 text-xs sm:text-sm font-extrabold">
+                            Բարի գալուստ «Էլ. Տետր»
+                        </span>
+                        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-burgundy-950">
+                            Ընտրեք ձեր մուտքի բաժինը
+                        </h1>
+                        <p class="text-sm text-ink/70 max-w-md mx-auto">
+                            Առանց թղթի, արագ և խելացի դպրոցական աշխատանքների հարթակ
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7">
+                        <!-- Teacher Role Button -->
+                        <button type="button" onclick="app.goToScreen('teacher-auth')"
+                            class="group bg-cream-50 hover:bg-burgundy-900 rounded-3xl p-8 sm:p-10 shadow-md hover:shadow-xl border-2 border-cream-300 hover:border-burgundy-800 text-center transition flex flex-col items-center justify-center space-y-4">
+                            <div class="w-20 h-20 rounded-3xl bg-burgundy-100 group-hover:bg-burgundy-800 text-burgundy-900 group-hover:text-gold-400 flex items-center justify-center text-4xl shadow-inner transition">
+                                👩‍🏫
+                            </div>
+                            <div class="space-y-1.5">
+                                <h2 class="text-2xl font-extrabold text-burgundy-950 group-hover:text-white transition">
+                                    Ես Ուսուցիչ եմ
+                                </h2>
+                                <p class="text-xs sm:text-sm text-ink/65 group-hover:text-cream-200 transition">
+                                    Դասարանի ցուցակ, AI թեստերի կազմում և գնահատականների մատյան
+                                </p>
+                            </div>
+                            <span class="mt-2 inline-block px-5 py-2 rounded-xl bg-burgundy-800 group-hover:bg-gold-400 text-white group-hover:text-burgundy-950 text-xs sm:text-sm font-extrabold transition">
+                                Մուտք գործել →
+                            </span>
+                        </button>
+
+                        <!-- Student Role Button -->
+                        <button type="button" onclick="app.goToScreen('student-classes')"
+                            class="group bg-cream-50 hover:bg-burgundy-900 rounded-3xl p-8 sm:p-10 shadow-md hover:shadow-xl border-2 border-cream-300 hover:border-burgundy-800 text-center transition flex flex-col items-center justify-center space-y-4">
+                            <div class="w-20 h-20 rounded-3xl bg-burgundy-100 group-hover:bg-burgundy-800 text-burgundy-900 group-hover:text-gold-400 flex items-center justify-center text-4xl shadow-inner transition">
+                                🎒
+                            </div>
+                            <div class="space-y-1.5">
+                                <h2 class="text-2xl font-extrabold text-burgundy-950 group-hover:text-white transition">
+                                    Ես Աշակերտ եմ
+                                </h2>
+                                <p class="text-xs sm:text-sm text-ink/65 group-hover:text-cream-200 transition">
+                                    Ընտրել դասարանն ու անունը, լուծել աշխատանքը և տեսնել գնահատականը
+                                </p>
+                            </div>
+                            <span class="mt-2 inline-block px-5 py-2 rounded-xl bg-burgundy-800 group-hover:bg-gold-400 text-white group-hover:text-burgundy-950 text-xs sm:text-sm font-extrabold transition">
+                                Մուտք գործել →
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }
+
+            // =========================================================
+            // 2Ա. ՈՒՍՈՒՑՉԻ ՄՈՒՏՔ (Մեկանգամյա գրանցում 2014 կոդով)
+            // =========================================================
+            renderTeacherAuth() {
+                const savedTeachers = this.db.teachers || [];
+
+                return `
+                <div class="max-w-lg mx-auto w-full fade-in space-y-6">
+                    <button onclick="app.resetToFirstPage()"
+                        class="inline-flex items-center gap-2 text-sm font-bold text-burgundy-800 hover:text-burgundy-950 transition">
+                        <span>← Վերադառնալ</span>
+                    </button>
+
+                    ${savedTeachers.length > 0 ? `
+                        <div class="bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-md border border-cream-300 space-y-4">
+                            <h3 class="text-base font-extrabold text-burgundy-900">Արագ մուտք (Գրանցված ուսուցիչներ)</h3>
+                            <div class="space-y-2.5">
+                                ${savedTeachers.map(t => `
+                                    <button type="button" onclick="app.quickLoginTeacher('${t.id}')"
+                                        class="w-full p-4 rounded-2xl bg-cream-100 hover:bg-burgundy-800 text-left border border-cream-300 hover:border-burgundy-800 group transition flex items-center justify-between">
+                                        <div>
+                                            <div class="font-extrabold text-burgundy-900 group-hover:text-white text-base">${this.esc(t.fullName)}</div>
+                                            <div class="text-xs text-ink/60 group-hover:text-cream-200">${this.esc(t.subject)}</div>
+                                        </div>
+                                        <span class="px-3.5 py-1.5 rounded-xl bg-white group-hover:bg-gold-400 text-burgundy-900 font-bold text-xs">
+                                            Մտնել →
+                                        </span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="bg-cream-50 rounded-3xl p-7 sm:p-9 shadow-lg border border-cream-300">
+                        <div class="pb-4 mb-5 border-b border-cream-200">
+                            <h2 class="text-2xl font-extrabold text-burgundy-900">
+                                ${savedTeachers.length > 0 ? 'Ավելացնել նոր ուսուցիչ' : 'Ուսուցչի գրանցում'}
+                            </h2>
+                            <p class="text-xs sm:text-sm text-ink/65 mt-1">
+                                Լրացվում է մեկ անգամ՝ դպրոցի գաղտնի կոդով։
+                            </p>
+                        </div>
+
+                        <form id="teacher-auth-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-ink mb-1.5">Անուն Ազգանուն *</label>
+                                <input type="text" id="t-fullname" required placeholder="Գրեք ձեր անունն ու ազգանունը"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-ink mb-1.5">Ընտրեք առարկան *</label>
+                                <select id="t-subject" required
+                                    class="w-full px-4 py-3.5 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none transition font-semibold text-burgundy-950">
+                                    <option value="" disabled selected>Ընտրել առարկան...</option>
+                                    ${SCHOOL_SUBJECTS.map(sub => `<option value="${this.esc(sub)}">${this.esc(sub)}</option>`).join('')}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-ink mb-1.5">Դպրոցի գաղտնի կոդը *</label>
+                                <input type="password" id="t-school-code" required placeholder="Մուտքագրեք դպրոցի գաղտնի կոդը"
+                                    class="w-full px-4 py-3.5 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none transition font-bold">
+                            </div>
+
+                            <button type="submit"
+                                class="w-full mt-2 py-3.5 px-6 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-base shadow-lg transition">
+                                Գրանցվել և մտնել →
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                `;
+            }
+
+            quickLoginTeacher(teacherId) {
+                const t = this.db.teachers.find(item => item.id === teacherId);
+                if (!t) return;
+                this.session = { role: 'teacher', user: t };
+                this.screen = 'teacher-app';
+                this.toast(`Բարի գալուստ, ${t.fullName}։`, 'success');
+                this.render();
+            }
+
+            bindTeacherAuthEvents() {
+                document.getElementById('teacher-auth-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fullName = document.getElementById('t-fullname').value.trim();
+                    const subject = document.getElementById('t-subject').value;
+                    const schoolCode = document.getElementById('t-school-code').value.trim();
+
+                    if (schoolCode !== SCHOOL_SECRET_CODE) {
+                        this.toast('Դպրոցի գաղտնի կոդը սխալ է։ Մուտքն արգելված է։', 'error');
+                        return;
+                    }
+
+                    if (!subject) {
+                        this.toast('Խնդրում ենք ընտրել առարկան։', 'error');
+                        return;
+                    }
+
+                    const newTeacher = {
+                        id: 't_' + Date.now(),
+                        fullName,
+                        subject
+                    };
+                    this.db.teachers.push(newTeacher);
+                    this.db.teacher = newTeacher;
+                    this.saveDB();
+
+                    this.session = { role: 'teacher', user: newTeacher };
+                    this.screen = 'teacher-app';
+                    this.toast('Ուսուցչի էջը հաջողությամբ ստեղծվեց և պահպանվեց։', 'success');
+                    this.render();
+                });
+            }
+
+            // =========================================================
+            // 2Բ. ՈՒՍՈՒՑՉԻ ԱՇԽԱՏԱՍԵՆՅԱԿ (4 Հստակ Ներդիր՝ ներառյալ Ազնվության Վերահսկողությունը)
+            // =========================================================
+            renderTeacherApp() {
+                const t = this.session.user;
+                const today = new Date().toISOString().split('T')[0];
+                const alerts = this.db.integrityAlerts || [];
+                const violatorCount = alerts.length;
+
+                return `
+                <div class="w-full fade-in space-y-6">
+                    <!-- Top Header & Clear Tabs + Integrity Alert Button -->
+                    <div class="bg-cream-50 rounded-3xl p-5 sm:p-6 shadow-sm border border-cream-300 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="font-serif text-2xl font-bold text-burgundy-900">Ուսուցչի աշխատասենյակ</h1>
+                            <p class="text-sm text-ink/70 mt-0.5">
+                                Ուսուցիչ՝ <strong class="text-burgundy-900">${this.esc(t.fullName)}</strong> • Առարկա՝ <strong class="text-burgundy-900">${this.esc(t.subject)}</strong>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 bg-cream-200 p-1.5 rounded-2xl border border-cream-300">
+                            <button onclick="app.setTeacherTab('roster')"
+                                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${this.teacherTab === 'roster' ? 'bg-burgundy-800 text-white shadow-xs' : 'text-ink hover:text-burgundy-900'}">
+                                1. Դասարանի Ցուցակ
+                            </button>
+                            <button onclick="app.setTeacherTab('create')"
+                                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${this.teacherTab === 'create' ? 'bg-burgundy-800 text-white shadow-xs' : 'text-ink hover:text-burgundy-900'}">
+                                2. Թեստերի Կազմում (AI)
+                            </button>
+                            <button onclick="app.setTeacherTab('integrity')"
+                                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${this.teacherTab === 'integrity'
+                                    ? 'bg-rose-700 text-white shadow-xs'
+                                    : violatorCount > 0
+                                        ? 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-200'
+                                        : 'text-ink hover:text-burgundy-900'}">
+                                <span>🛡️ Ազնվության Վերահսկողություն</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${violatorCount > 0 ? 'bg-rose-600 text-white animate-pulse' : 'bg-cream-300 text-ink'}">
+                                    ${violatorCount}
+                                </span>
+                            </button>
+                            <button onclick="app.setTeacherTab('gradebook')"
+                                class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${this.teacherTab === 'gradebook' ? 'bg-burgundy-800 text-white shadow-xs' : 'text-ink hover:text-burgundy-900'}">
+                                4. Գնահատականների Մատյան (${this.db.submissions.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    ${this.teacherTab === 'roster' ? this.renderTeacherRosterTab() : ''}
+                    ${this.teacherTab === 'create' ? this.renderTeacherCreateTab(t, today) : ''}
+                    ${this.teacherTab === 'integrity' ? this.renderTeacherIntegrityTab() : ''}
+                    ${this.teacherTab === 'gradebook' ? this.renderTeacherGradebookTab() : ''}
+                </div>
+                `;
+            }
+
+            // TAB: Ազնվության Վերահսկողություն / Խախտումներ
+            renderTeacherIntegrityTab() {
+                const alerts = this.db.integrityAlerts || [];
+
+                return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-300 space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-burgundy-900 flex items-center gap-2">
+                                <span>🛡️ Ազնվության Վերահսկողություն և Խախտումներ</span>
+                            </h2>
+                            <p class="text-xs text-ink/65 mt-0.5">
+                                Այստեղ անմիջապես երևում են այն աշակերտները, ովքեր թեստը գրելիս փորձել են դուրս գալ ծրագրից (օգտվել AI-ից կամ այլ էջերից)։
+                            </p>
+                        </div>
+                        ${alerts.length > 0 ? `
+                            <button type="button" onclick="app.clearIntegrityAlerts()"
+                                class="px-4 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-ink text-xs font-bold transition self-start">
+                                Մաքրել ծանուցումները
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${alerts.length === 0 ? `
+                        <div class="p-10 text-center rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+                            <div class="text-2xl">🛡️</div>
+                            <p class="text-sm font-bold text-emerald-900">
+                                Խախտումներ չեն գրանցվել
+                            </p>
+                            <p class="text-xs text-emerald-800/80">
+                                Բոլոր աշակերտները աշխատում են ազնիվ և դուրս չեն եկել ծրագրի պատուհանից։
+                            </p>
+                        </div>
+                    ` : `
+                        <div class="space-y-3">
+                            ${alerts.slice().reverse().map(al => `
+                                <div class="p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                    <div class="space-y-1">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <span class="px-2.5 py-0.5 rounded-full bg-rose-700 text-white text-xs font-extrabold">
+                                                ⚠️ Դուրս է եկել ծրագրից (${al.count} անգամ)
+                                            </span>
+                                            <span class="font-extrabold text-burgundy-950 text-base">
+                                                ${this.esc(al.studentName)}
+                                            </span>
+                                            <span class="px-2.5 py-0.5 rounded-lg bg-white border border-rose-200 text-xs font-bold text-ink">
+                                                ${this.esc(al.className)} դասարան
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-ink/80">
+                                            Աշխատանք՝ <strong>${this.esc(al.subject)} — «${this.esc(al.topic)}»</strong> (${this.esc(al.workType)}, կոդ՝ ${al.workCode})
+                                        </p>
+                                        <p class="text-xs text-rose-900 font-bold">
+                                            Դուրսգալու ժամերը՝ ${(al.timestamps || []).join(', ')}
+                                        </p>
+                                    </div>
+
+                                    <div class="shrink-0 text-right">
+                                        <span class="inline-block px-3.5 py-2 rounded-xl bg-white border border-rose-300 text-xs font-extrabold text-rose-800">
+                                            Վերջին փորձը՝ ${this.esc(al.lastTime)}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+                `;
+            }
+
+            clearIntegrityAlerts() {
+                this.confirmAction(
+                    'Մաքրե՞լ խախտումների ցանկը',
+                    'Համոզվա՞ծ եք, որ ցանկանում եք մաքրել ազնվության վերահսկողության ծանուցումները։',
+                    () => {
+                        this.db.integrityAlerts = [];
+                        this.saveDB();
+                        this.toast('Ծանուցումները մաքրվեցին։', 'info');
+                        this.render();
+                    }
+                );
+            }
+
+            goToScreen(scr) {
+                this.screen = scr;
+                this.render();
+            }
+
+            // TAB 1: Դասարան և Աշակերտների Ցուցակ (Մեկանգամյա կարգավորում)
+            renderTeacherRosterTab() {
+                const classStudents = this.db.students.filter(s => s.className === this.rosterSelectedClass);
+
+                return `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Left: Add Single or Bulk Students to Class -->
+                    <div class="lg:col-span-6 bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300 space-y-6">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-burgundy-900">Դասարանի աշակերտների գրանցում</h2>
+                            <p class="text-xs text-ink/65 mt-1">
+                                Ընտրեք դասարանը և մեկ անգամ ավելացրեք աշակերտների անուն-ազգանուններն ու կոդերը։
+                            </p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-ink mb-1.5">Ընտրեք դասարանը *</label>
+                            <select id="roster-class-select" onchange="app.changeRosterClass(this.value)"
+                                class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none font-extrabold text-burgundy-900">
+                                ${SCHOOL_CLASSES.map(c => `<option value="${this.esc(c)}" ${c === this.rosterSelectedClass ? 'selected' : ''}>${this.esc(c)} դասարան</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <!-- Single Student Add -->
+                        <form id="add-single-student-form" class="p-4 rounded-2xl bg-cream-100 border border-cream-300 space-y-3">
+                            <span class="text-xs font-extrabold text-burgundy-900 block">Ավելացնել մեկ աշակերտ</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <input type="text" id="single-st-name" required placeholder="Անուն Ազգանուն"
+                                    class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm">
+                                <input type="text" id="single-st-code" required placeholder="Կոդ"
+                                    class="px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm font-bold">
+                            </div>
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-bold text-xs sm:text-sm transition">
+                                + Ավելացնել ցուցակում
+                            </button>
+                        </form>
+
+                        <!-- Bulk List Add -->
+                        <form id="add-bulk-students-form" class="p-4 rounded-2xl bg-cream-100 border border-cream-300 space-y-3">
+                            <span class="text-xs font-extrabold text-burgundy-900 block">Կամ ավելացնել ամբողջ ցուցակը միանգամից</span>
+                            <p class="text-[11px] text-ink/65">
+                                Յուրաքանչյուր տողում գրեք՝ <strong>Անուն Ազգանուն - կոդ</strong>
+                            </p>
+                            <textarea id="bulk-st-textarea" rows="4" required placeholder="Անահիտ Սարգսյան - 1122&#10;Դավիթ Պետրոսյան - 3344"
+                                class="w-full p-3.5 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm leading-relaxed"></textarea>
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-bold text-xs sm:text-sm transition">
+                                Պահպանել ամբողջ ցուցակը
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Saved Roster for Selected Class -->
+                    <div class="lg:col-span-6 bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300">
+                        <div class="flex items-center justify-between border-b border-cream-200 pb-4 mb-4">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-burgundy-900">
+                                    ${this.esc(this.rosterSelectedClass)} դասարանի ցուցակը
+                                </h3>
+                                <p class="text-xs text-ink/60">Ընդամենը՝ ${classStudents.length} աշակերտ</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                                ✓ Պահպանված է
+                            </span>
+                        </div>
+
+                        ${classStudents.length === 0 ? `
+                            <div class="p-8 text-center rounded-2xl bg-cream-100 border border-cream-200 text-sm text-ink/60">
+                                Այս դասարանում դեռ աշակերտներ ավելացված չեն։ Օգտագործեք ձախ կողմի դաշտերը՝ ցուցակը լրացնելու համար։
+                            </div>
+                        ` : `
+                            <div class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+                                ${classStudents.map((st, idx) => `
+                                    <div class="flex items-center justify-between p-3.5 rounded-2xl bg-cream-100 border border-cream-300">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-7 h-7 rounded-lg bg-burgundy-800 text-white text-xs font-bold flex items-center justify-center">
+                                                ${idx + 1}
+                                            </span>
+                                            <span class="font-bold text-ink text-sm">${this.esc(st.fullName)}</span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2.5 py-1 rounded-lg bg-white border border-cream-300 font-mono text-xs font-extrabold text-burgundy-900">
+                                                Կոդ՝ ${this.esc(st.code)}
+                                            </span>
+                                            <button type="button" onclick="app.removeStudentFromRoster('${st.id}')" title="Հեռացնել"
+                                                class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-100 transition">
+                                                ✕
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+                `;
+            }
+
+            // TAB 2: Թեմատիկ և Թեստերի Կազմում (AI)
+            renderTeacherCreateTab(t, today) {
+                const myWorks = this.db.works || [];
+
+                return `
+                <div class="space-y-6">
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-300 space-y-5">
+                        <div class="border-b border-cream-200 pb-4 flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-burgundy-900">Թեմատիկ և թեստերի կազմում (AI)</h2>
+                                <p class="text-xs text-ink/65 mt-0.5">
+                                    AI-ն կազմում է դասագրքերին համապատասխան առաջադրանքներ ընտրված տարբերակներով
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-burgundy-100 text-burgundy-900 text-xs font-bold">
+                                Առարկա՝ ${this.esc(t.subject)}
+                            </span>
+                        </div>
+
+                        <form id="ai-create-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Աշխատանքի տեսակը *</label>
+                                    <select id="work-type-sel" class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none font-bold text-burgundy-950 text-sm">
+                                        ${WORK_TYPES.map(wt => `<option value="${this.esc(wt)}">${this.esc(wt)}</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Դասարանը *</label>
+                                    <select id="work-grade-sel" class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none font-bold text-sm">
+                                        ${SCHOOL_CLASSES.map(c => `<option value="${this.esc(c)}" ${c === this.rosterSelectedClass ? 'selected' : ''}>${this.esc(c)} դասարան</option>`).join('')}
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Ամիս-ամսաթիվը *</label>
+                                    <input type="date" id="work-date-inp" value="${today}" required
+                                        class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                                <div class="md:col-span-5">
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Տարբերակների քանակը *</label>
+                                    <select id="work-variants-preset" onchange="app.setVariantPreset(this.value)"
+                                        class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none font-bold text-sm text-burgundy-950">
+                                        <option value="1" ${this.selectedVariants.length === 1 ? 'selected' : ''}>Միայն տարբերակ Ա</option>
+                                        <option value="2" ${this.selectedVariants.length === 2 ? 'selected' : ''}>Տարբերակ Ա և Բ</option>
+                                        <option value="3" ${this.selectedVariants.length === 3 ? 'selected' : ''}>Տարբերակ Ա, Բ, Գ</option>
+                                        <option value="4" ${this.selectedVariants.length === 4 ? 'selected' : ''}>Տարբերակ Ա, Բ, Գ, Դ</option>
+                                    </select>
+                                </div>
+
+                                <div class="md:col-span-7">
+                                    <label class="block text-xs font-bold text-ink mb-1.5">Դասի թեման *</label>
+                                    <input type="text" id="work-topic-inp" required placeholder="Գրեք դասագրքի թեման..."
+                                        value="${this.generatedDraft ? this.esc(this.generatedDraft.topic) : ''}"
+                                        class="w-full px-4 py-3 rounded-xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none text-sm font-medium">
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" ${this.isGeneratingAI ? 'disabled' : ''}
+                                    class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+                                    ${this.isGeneratingAI ? 'AI-ն ստուգում է թեման և կազմում հարցերը...' : '✨ AI-ով կազմել առաջադրանքները'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Generated Draft Preview & Actions -->
+                    ${this.generatedDraft ? this.renderDraftPreview() : ''}
+
+                    <!-- Previously Published Works (With Button to Show Big 4-Digit Code) -->
+                    ${myWorks.length > 0 ? `
+                        <div class="bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300 space-y-4">
+                            <h3 class="text-base font-extrabold text-burgundy-900">Ուղարկված աշխատանքներ</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ${myWorks.slice().reverse().map(w => `
+                                    <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 flex items-center justify-between gap-3">
+                                        <div>
+                                            <span class="text-xs font-bold text-burgundy-800">${this.esc(w.grade)} • ${this.esc(w.workType)}</span>
+                                            <div class="font-extrabold text-ink text-sm mt-0.5">«${this.esc(w.topic)}»</div>
+                                            <span class="text-[11px] text-ink/60">${w.date} • Տարբերակներ՝ ${Object.keys(w.variantsMap).join(', ')}</span>
+                                        </div>
+                                        <button type="button" onclick="app.openBigCodeModal('${w.code4}', '${this.esc(w.grade)} • ${this.esc(w.topic)}')"
+                                            class="px-4 py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-gold-400 font-mono font-extrabold text-lg transition shrink-0">
+                                            ${w.code4}
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+                `;
+            }
+
+            renderDraftPreview() {
+                const draft = this.generatedDraft;
+                const variantKeys = Object.keys(draft.variantsMap);
+                if (!variantKeys.includes(this.activeDraftVariant)) {
+                    this.activeDraftVariant = variantKeys[0];
+                }
+                const questions = draft.variantsMap[this.activeDraftVariant] || [];
+
+                return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-8 shadow-md border-2 border-burgundy-800/30 space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-burgundy-900">
+                                ${this.esc(draft.workType)} • «${this.esc(draft.topic)}»
+                            </h3>
+                            <p class="text-xs text-ink/65 mt-0.5">
+                                Կարող եք խմբագրել հարցերը, ներբեռնել ֆայլը կամ հրապարակել դասարանի համար։
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 bg-cream-200 p-1.5 rounded-2xl">
+                            ${variantKeys.map(v => `
+                                <button type="button" onclick="app.switchDraftVariant('${v}')"
+                                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${this.activeDraftVariant === v
+                                        ? 'bg-burgundy-800 text-gold-400'
+                                        : 'text-ink hover:text-burgundy-900'}">
+                                    Տարբերակ ${v}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${questions.map((q, qIdx) => `
+                            <div class="p-4 sm:p-5 rounded-2xl bg-cream-100 border border-cream-300 space-y-3">
+                                <span class="text-xs font-extrabold text-burgundy-900">Տարբերակ ${this.activeDraftVariant} • Հարց ${qIdx + 1}</span>
+                                <input type="text" value="${this.esc(q.text)}"
+                                    oninput="app.editDraftQuestion('${this.activeDraftVariant}', ${qIdx}, this.value)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm font-bold">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${q.options.map((opt, oIdx) => `
+                                        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border ${q.correctIndex === oIdx ? 'border-emerald-600 bg-emerald-50/40' : 'border-cream-300'}">
+                                            <input type="radio" name="corr_${this.activeDraftVariant}_${qIdx}"
+                                                ${q.correctIndex === oIdx ? 'checked' : ''}
+                                                onchange="app.editDraftCorrect('${this.activeDraftVariant}', ${qIdx}, ${oIdx})"
+                                                class="accent-emerald-700 w-4 h-4 cursor-pointer">
+                                            <input type="text" value="${this.esc(opt)}"
+                                                oninput="app.editDraftOption('${this.activeDraftVariant}', ${qIdx}, ${oIdx}, this.value)"
+                                                class="w-full text-xs sm:text-sm outline-none bg-transparent">
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-4 border-t border-cream-200 flex flex-col sm:flex-row justify-between gap-3">
+                        <button type="button" onclick="app.downloadDraftFile()"
+                            class="px-6 py-3.5 rounded-2xl bg-cream-200 hover:bg-cream-300 text-burgundy-950 font-extrabold text-sm border border-cream-400 transition">
+                            📥 Ներբեռնել Ֆայլը (.html)
+                        </button>
+
+                        <button type="button" onclick="app.publishWorkWithBigCode()"
+                            class="px-8 py-3.5 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm sm:text-base shadow-lg transition">
+                            🚀 Հրապարակել և Ստանալ 4-Նիշ Կոդը
+                        </button>
+                    </div>
+                </div>
+                `;
+            }
+
+            // TAB 3: Գնահատականների Մատյան և AI Ստուգում
+            renderTeacherGradebookTab() {
+                const subs = this.db.submissions || [];
+
+                return `
+                <div class="bg-cream-50 rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-300 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-cream-200 pb-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-burgundy-900">Գնահատականների Մատյան և AI Ստուգում</h2>
+                            <p class="text-xs text-ink/65 mt-0.5">
+                                AI-ն ավտոմատ ստուգում է աշակերտների պատասխանները և հաշվում 1–10 բալանոց գնահատականը
+                            </p>
+                        </div>
+                        ${subs.length > 0 ? `
+                            <button type="button" onclick="app.downloadGradebookCSV()"
+                                class="px-4 py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white text-xs font-bold transition">
+                                📥 Ներբեռնել Մատյանը
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    ${subs.length === 0 ? `
+                        <div class="p-10 text-center rounded-2xl bg-cream-100 border border-cream-200 text-sm text-ink/60">
+                            Դեռևս հանձնված աշխատանքներ չկան։ Երբ աշակերտները լուծեն աշխատանքը, AI-ն կստուգի և կցուցադրի այստեղ։
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${subs.slice().reverse().map(sub => `
+                                <div class="p-5 rounded-2xl bg-cream-100 border border-cream-300 space-y-3">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="font-extrabold text-burgundy-950 text-base">${this.esc(sub.studentName)}</span>
+                                                <span class="px-2.5 py-0.5 rounded-lg bg-white border border-cream-300 text-xs font-bold text-ink">
+                                                    ${this.esc(sub.className)} • Տարբերակ ${this.esc(sub.variant)}
+                                                </span>
+                                                ${sub.tabSwitches > 0 ? `
+                                                    <span class="px-2.5 py-0.5 rounded-full bg-rose-700 text-white text-xs font-extrabold">
+                                                        ⚠️ Դուրս է եկել ծրագրից (${sub.tabSwitches} անգամ)
+                                                    </span>
+                                                ` : `
+                                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
+                                                        ✓ Մաքուր ընթացք
+                                                    </span>
+                                                `}
+                                            </div>
+                                            <p class="text-xs text-ink/70 mt-1">
+                                                ${this.esc(sub.subject)} — «${this.esc(sub.topic)}» (${this.esc(sub.workType)}, կոդ՝ ${sub.workCode})
+                                            </p>
+                                        </div>
+
+                                        <div class="flex items-center gap-3 shrink-0">
+                                            <div class="text-right bg-white px-4 py-2 rounded-xl border border-cream-300">
+                                                <span class="block text-[10px] text-ink/60 font-bold">AI Գնահատական</span>
+                                                <span class="text-xl font-extrabold text-burgundy-900">${sub.grade10} <span class="text-xs font-normal text-ink/50">/ 10</span></span>
+                                                <span class="block text-[10px] text-ink/60">(${sub.score}/${sub.maxScore} միավոր)</span>
+                                            </div>
+
+                                            ${sub.approvedByTeacher ? `
+                                                <span class="px-4 py-2.5 rounded-xl bg-emerald-800 text-white text-xs font-extrabold">
+                                                    ✓ Հաստատված է
+                                                </span>
+                                            ` : `
+                                                <button type="button" onclick="app.approveSubmission('${sub.id}')"
+                                                    class="px-4 py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white text-xs font-extrabold transition shadow-xs">
+                                                    Հաստատել գնահատականը
+                                                </button>
+                                            `}
+                                        </div>
+                                    </div>
+
+                                    <!-- AI Opinion & Answer Breakdown -->
+                                    <div class="p-3.5 rounded-xl bg-white border border-cream-300 text-xs text-ink/80 space-y-1.5">
+                                        <div class="font-bold text-burgundy-900">🤖 AI Ստուգման եզրակացություն.</div>
+                                        <p>${this.esc(sub.aiReview)}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+                `;
+            }
+
+            setTeacherTab(tab) {
+                this.teacherTab = tab;
+                this.render();
+            }
+
+            changeRosterClass(cls) {
+                this.rosterSelectedClass = cls;
+                this.render();
+            }
+
+            removeStudentFromRoster(studentId) {
+                this.db.students = this.db.students.filter(s => s.id !== studentId);
+                this.saveDB();
+                this.toast('Աշակերտը հեռացվեց ցուցակից։', 'info');
+                this.render();
+            }
+
+            setVariantPreset(numStr) {
+                const n = Number(numStr);
+                this.selectedVariants = ALL_VARIANTS.slice(0, n);
+            }
+
+            switchDraftVariant(v) {
+                this.activeDraftVariant = v;
+                this.render();
+            }
+
+            editDraftQuestion(v, qIdx, val) {
+                if (this.generatedDraft?.variantsMap[v]?.[qIdx]) {
+                    this.generatedDraft.variantsMap[v][qIdx].text = val;
+                }
+            }
+
+            editDraftOption(v, qIdx, oIdx, val) {
+                if (this.generatedDraft?.variantsMap[v]?.[qIdx]) {
+                    this.generatedDraft.variantsMap[v][qIdx].options[oIdx] = val;
+                }
+            }
+
+            editDraftCorrect(v, qIdx, oIdx) {
+                if (this.generatedDraft?.variantsMap[v]?.[qIdx]) {
+                    this.generatedDraft.variantsMap[v][qIdx].correctIndex = oIdx;
+                    this.render();
+                }
+            }
+
+            downloadDraftFile() {
+                if (!this.generatedDraft) return;
+                const d = this.generatedDraft;
+                const letters = ['ա', 'բ', 'գ', 'դ'];
+
+                let htmlDoc = `<!DOCTYPE html><html lang="hy"><head><meta charset="UTF-8"><title>${this.esc(d.topic)}</title>
+                <style>body{font-family:sans-serif;padding:32px;line-height:1.6;color:#2B1B1D}h1{color:#6B0F1A}h2{border-bottom:2px solid #6B0F1A;padding-bottom:6px;margin-top:28px}.q{margin-bottom:14px}</style>
+                </head><body>
+                <h1>Էլ. Տետր — ${this.esc(d.workType)}</h1>
+                <p><strong>Առարկա՝</strong> ${this.esc(d.subject)} | <strong>Դասարան՝</strong> ${this.esc(d.grade)} | <strong>Ամսաթիվ՝</strong> ${d.date}</p>
+                <p><strong>Թեմա՝</strong> ${this.esc(d.topic)}</p>`;
+
+                Object.entries(d.variantsMap).forEach(([vLabel, questions]) => {
+                    htmlDoc += `<h2>Տարբերակ ${vLabel}</h2>`;
+                    questions.forEach((q, idx) => {
+                        htmlDoc += `<div class="q"><strong>${idx + 1}. ${this.esc(q.text)}</strong><br>`;
+                        q.options.forEach((opt, oIdx) => {
+                            htmlDoc += `${letters[oIdx]}) ${this.esc(opt)} &nbsp;&nbsp; `;
+                        });
+                        htmlDoc += `</div>`;
+                    });
+                });
+
+                htmlDoc += `<h2>Ճիշտ պատասխանների բանալի (Ուսուցչի համար)</h2>`;
+                Object.entries(d.variantsMap).forEach(([vLabel, questions]) => {
+                    const keys = questions.map((q, idx) => `${idx + 1}-${letters[q.correctIndex]}`).join(', ');
+                    htmlDoc += `<p><strong>Տարբերակ ${vLabel}:</strong> ${keys}</p>`;
+                });
+                htmlDoc += `</body></html>`;
+
+                const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${d.subject}_${d.grade}_${d.topic}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.toast('Ֆայլը հաջողությամբ ներբեռնվեց։', 'success');
+            }
+
+            publishWorkWithBigCode() {
+                if (!this.generatedDraft) return;
+                // Generate clean 4-digit code
+                let code4;
+                do {
+                    code4 = String(Math.floor(1000 + Math.random() * 9000));
+                } while (this.db.works.some(w => w.code4 === code4));
+
+                const newWork = {
+                    id: 'w_' + Date.now(),
+                    code4,
+                    teacherName: this.session.user.fullName,
+                    ...this.generatedDraft,
+                    nextVariantPtr: 0
+                };
+                this.db.works.push(newWork);
+                this.saveDB();
+
+                const meta = `${newWork.grade} • ${newWork.subject} — «${newWork.topic}»`;
+                this.generatedDraft = null;
+                this.render();
+                this.openBigCodeModal(code4, meta);
+            }
+
+            approveSubmission(subId) {
+                const sub = this.db.submissions.find(s => s.id === subId);
+                if (!sub) return;
+                sub.approvedByTeacher = true;
+                this.saveDB();
+                this.toast(`${sub.studentName}-ի գնահատականը հաստատվեց։`, 'success');
+                this.render();
+            }
+
+            downloadGradebookCSV() {
+                const rows = this.db.submissions || [];
+                let csv = '\uFEFFԱշակերտ,Դասարան,Առարկա,Թեմա,Տարբերակ,Միավոր,Գնահատական (10 բալ),Կարգավիճակ\n';
+                rows.forEach(r => {
+                    csv += `"${r.studentName}","${r.className}","${r.subject}","${r.topic}","${r.variant}",${r.score}/${r.maxScore},${r.grade10},"${r.approvedByTeacher ? 'Հաստատված' : 'AI Ստուգված'}"\n`;
+                });
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Գնահատականների_Մատյան.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.toast('Մատյանը ներբեռնվեց։', 'success');
+            }
+
+            bindTeacherAppEvents() {
+                // Single student add
+                document.getElementById('add-single-student-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fullName = document.getElementById('single-st-name').value.trim();
+                    const code = document.getElementById('single-st-code').value.trim();
+                    if (!fullName || !code) return;
+
+                    this.db.students.push({
+                        id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        fullName,
+                        className: this.rosterSelectedClass,
+                        code
+                    });
+                    this.saveDB();
+                    this.toast(`${fullName}-ն ավելացվեց ${this.rosterSelectedClass} դասարանում։`, 'success');
+                    this.render();
+                });
+
+                // Bulk students list add
+                document.getElementById('add-bulk-students-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const raw = document.getElementById('bulk-st-textarea').value;
+                    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+                    let added = 0;
+
+                    lines.forEach(line => {
+                        const parts = line.split(/[-–—:]/);
+                        const fullName = (parts[0] || '').trim();
+                        const code = (parts[1] || '').trim() || String(Math.floor(1000 + Math.random() * 9000));
+                        if (fullName) {
+                            this.db.students.push({
+                                id: 'st_' + Date.now() + '_' + added + '_' + Math.random().toString(36).slice(2, 5),
+                                fullName,
+                                className: this.rosterSelectedClass,
+                                code
+                            });
+                            added++;
+                        }
+                    });
+
+                    if (added > 0) {
+                        this.saveDB();
+                        this.toast(`Ավելացվեց ${added} աշակերտ՝ ${this.rosterSelectedClass} դասարանում։`, 'success');
+                        this.render();
+                    }
+                });
+
+                // AI Work Generator
+                document.getElementById('ai-create-form')?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const workType = document.getElementById('work-type-sel').value;
+                    const grade = document.getElementById('work-grade-sel').value;
+                    const date = document.getElementById('work-date-inp').value;
+                    const topic = document.getElementById('work-topic-inp').value.trim();
+                    const subject = this.session.user.subject;
+
+                    // Smart AI Topic Validation
+                    const check = SmartAIEngine.validateTopic(topic);
+                    if (!check.valid) {
+                        this.toast(check.reason, 'error');
+                        return;
+                    }
+
+                    this.isGeneratingAI = true;
+                    this.render();
+
+                    const variantsMap = await SmartAIEngine.generateVariants({
+                        subject,
+                        grade,
+                        workType,
+                        topic,
+                        variants: this.selectedVariants,
+                        count: 5
+                    });
+
+                    this.isGeneratingAI = false;
+                    this.generatedDraft = {
+                        subject,
+                        grade,
+                        workType,
+                        date,
+                        topic,
+                        variantsMap
+                    };
+                    this.activeDraftVariant = this.selectedVariants[0];
+                    this.toast(`AI-ն կազմեց դասագրքային առաջադրանքներ (${this.selectedVariants.join(', ')})։`, 'success');
+                    this.render();
+                });
+            }
+
+            // =========================================================
+            // 3Ա. ԱՇԱԿԵՐՏԻ ՔԱՅԼ 1՝ ԴԱՍԱՐԱՆԻ ԸՆՏՐՈՒԹՅՈՒՆ
+            // =========================================================
+            renderStudentClassPicker() {
+                // Highlight classes that already have students added by the teacher
+                const activeClasses = SCHOOL_CLASSES.filter(c =>
+                    this.db.students.some(s => s.className === c)
+                );
+
+                return `
+                <div class="max-w-4xl mx-auto w-full fade-in space-y-6">
+                    <button onclick="app.resetToFirstPage()"
+                        class="inline-flex items-center gap-2 text-sm font-bold text-burgundy-800 hover:text-burgundy-950 transition">
+                        <span>← Վերադառնալ</span>
+                    </button>
+
+                    <div class="bg-cream-50 rounded-3xl p-7 sm:p-9 shadow-md border border-cream-300 space-y-6">
+                        <div>
+                            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-burgundy-900">Ընտրեք ձեր դասարանը</h1>
+                            <p class="text-xs sm:text-sm text-ink/65 mt-1">
+                                Սեղմեք ձեր դասարանի վրա՝ աշակերտների ցուցակից ձեր անունը գտնելու համար։
+                            </p>
+                        </div>
+
+                        ${activeClasses.length > 0 ? `
+                            <div class="space-y-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-burgundy-800 block">
+                                    Պատրաստի ցուցակով դասարաններ
+                                </span>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    ${activeClasses.map(cls => {
+                                        const count = this.db.students.filter(s => s.className === cls).length;
+                                        return `
+                                        <button type="button" onclick="app.openStudentClass('${this.esc(cls)}')"
+                                            class="p-4 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white text-center shadow-md transition">
+                                            <div class="text-lg font-extrabold">${this.esc(cls)}</div>
+                                            <div class="text-[11px] text-gold-400 mt-0.5">${count} աշակերտ</div>
+                                        </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="space-y-3 pt-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-ink/60 block">
+                                Բոլոր դասարանները
+                            </span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                ${SCHOOL_CLASSES.map(cls => {
+                                    const count = this.db.students.filter(s => s.className === cls).length;
+                                    return `
+                                    <button type="button" onclick="app.openStudentClass('${this.esc(cls)}')"
+                                        class="p-4 rounded-2xl bg-cream-100 hover:bg-burgundy-800 text-burgundy-950 hover:text-white border border-cream-300 hover:border-burgundy-800 text-center transition">
+                                        <div class="text-base font-extrabold">${this.esc(cls)}</div>
+                                        <div class="text-[11px] opacity-70 mt-0.5">${count > 0 ? count + ' աշակերտ' : 'Բացել'}</div>
+                                    </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            openStudentClass(cls) {
+                this.selectedStudentClass = cls;
+                this.loginTargetStudent = null;
+                this.showQuickAddStudent = false;
+                this.screen = 'student-roster';
+                this.render();
+            }
+
+            // =========================================================
+            // 3Բ. ԱՇԱԿԵՐՏԻ ՔԱՅԼ 2՝ ԱՆՈՒՆԻ ԸՆՏՐՈՒԹՅՈՒՆ ԵՎ ԿՈԴԻ ՄՈՒՏՔ
+            // =========================================================
+            renderStudentClassRoster() {
+                const cls = this.selectedStudentClass;
+                const students = this.db.students.filter(s => s.className === cls);
+
+                return `
+                <div class="max-w-3xl mx-auto w-full fade-in space-y-6">
+                    <button onclick="app.goToScreen('student-classes')"
+                        class="inline-flex items-center gap-2 text-sm font-bold text-burgundy-800 hover:text-burgundy-950 transition">
+                        <span>← Վերադառնալ դասարանների ընտրությանը</span>
+                    </button>
+
+                    <!-- Small Password Modal when student clicks their name -->
+                    ${this.loginTargetStudent ? `
+                        <div class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+                            <div class="bg-cream-50 rounded-3xl max-w-md w-full p-7 shadow-2xl border-2 border-burgundy-800 fade-in space-y-5">
+                                <div>
+                                    <span class="text-xs font-bold text-burgundy-800">${this.esc(cls)} դասարան</span>
+                                    <h3 class="text-2xl font-extrabold text-burgundy-950 mt-0.5">
+                                        ${this.esc(this.loginTargetStudent.fullName)}
+                                    </h3>
+                                    <p class="text-xs text-ink/65 mt-1">Գրեք ձեր անձնական կոդը՝ ձեր էջ մտնելու համար։</p>
+                                </div>
+
+                                <form id="student-pin-form" class="space-y-4">
+                                    <input type="password" id="student-pin-input" required autofocus placeholder="Մուտքագրեք ձեր կոդը"
+                                        class="w-full px-4 py-3.5 rounded-2xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none text-center text-lg font-extrabold tracking-widest">
+
+                                    <div class="flex gap-3">
+                                        <button type="button" onclick="app.cancelStudentPinModal()"
+                                            class="flex-1 py-3 rounded-xl border border-cream-300 text-ink font-bold text-sm hover:bg-cream-200 transition">
+                                            Փակել
+                                        </button>
+                                        <button type="submit"
+                                            class="flex-1 py-3 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm transition shadow-md">
+                                            Մտնել →
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <div class="bg-cream-50 rounded-3xl p-7 sm:p-9 shadow-md border border-cream-300 space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-cream-200 pb-4">
+                            <div>
+                                <h1 class="font-serif text-2xl font-bold text-burgundy-900">
+                                    ${this.esc(cls)} դասարանի աշակերտներ
+                                </h1>
+                                <p class="text-xs sm:text-sm text-ink/65 mt-0.5">
+                                    Գտեք ձեր անուն-ազգանունը և սեղմեք վրան։
+                                </p>
+                            </div>
+
+                            <button type="button" onclick="app.toggleQuickAddStudent()"
+                                class="px-4 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-burgundy-900 text-xs font-extrabold transition self-start">
+                                ${this.showQuickAddStudent ? 'Փակել' : '+ Ավելացնել իմ անունը'}
+                            </button>
+                        </div>
+
+                        <!-- First-time self-registration fallback if teacher hasn't added the student yet -->
+                        ${this.showQuickAddStudent ? `
+                            <form id="quick-add-student-form" class="p-5 rounded-2xl bg-cream-100 border border-burgundy-800/30 space-y-3 fade-in">
+                                <span class="text-xs font-extrabold text-burgundy-900 block">
+                                    Մեկանգամյա գրանցում (${this.esc(cls)} դասարան)
+                                </span>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <input type="text" id="qa-st-name" required placeholder="Ձեր Անուն Ազգանունը"
+                                        class="sm:col-span-2 px-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm">
+                                    <input type="text" id="qa-st-code" required placeholder="Մտածեք կոդ"
+                                        class="px-4 py-3 rounded-xl bg-white border border-cream-300 focus:border-burgundy-800 outline-none text-sm font-bold">
+                                </div>
+                                <button type="submit"
+                                    class="w-full py-3 rounded-xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-bold text-sm transition">
+                                    Պահպանել և մտնել →
+                                </button>
+                            </form>
+                        ` : ''}
+
+                        ${students.length === 0 ? `
+                            <div class="p-8 text-center rounded-2xl bg-cream-100 border border-cream-200 space-y-3">
+                                <p class="text-sm text-ink/70 font-medium">
+                                    Ուսուցիչը դեռ չի ավելացրել ${this.esc(cls)} դասարանի ցուցակը։
+                                </p>
+                                <button type="button" onclick="app.toggleQuickAddStudent()"
+                                    class="px-5 py-2.5 rounded-xl bg-burgundy-800 text-white text-xs font-bold">
+                                    + Գրանցել իմ անունն ու կոդը հիմա
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${students.map((st, idx) => `
+                                    <button type="button" onclick="app.selectStudentForLogin('${st.id}')"
+                                        class="p-4 rounded-2xl bg-cream-100 hover:bg-burgundy-800 border border-cream-300 hover:border-burgundy-800 text-left flex items-center justify-between group transition">
+                                        <div class="flex items-center gap-3">
+                                            <span class="w-8 h-8 rounded-xl bg-burgundy-800 group-hover:bg-gold-400 text-white group-hover:text-burgundy-950 font-bold text-xs flex items-center justify-center transition">
+                                                ${idx + 1}
+                                            </span>
+                                            <span class="font-extrabold text-burgundy-950 group-hover:text-white text-sm sm:text-base transition">
+                                                ${this.esc(st.fullName)}
+                                            </span>
+                                        </div>
+                                        <span class="text-xs font-bold text-burgundy-800 group-hover:text-gold-400">
+                                            Ընտրել →
+                                        </span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+                `;
+            }
+
+            toggleQuickAddStudent() {
+                this.showQuickAddStudent = !this.showQuickAddStudent;
+                this.render();
+            }
+
+            selectStudentForLogin(studentId) {
+                const st = this.db.students.find(s => s.id === studentId);
+                if (!st) return;
+                this.loginTargetStudent = st;
+                this.render();
+            }
+
+            cancelStudentPinModal() {
+                this.loginTargetStudent = null;
+                this.render();
+            }
+
+            bindStudentRosterEvents() {
+                document.getElementById('student-pin-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (!this.loginTargetStudent) return;
+                    const entered = document.getElementById('student-pin-input').value.trim();
+                    if (entered.toLowerCase() !== this.loginTargetStudent.code.toLowerCase()) {
+                        this.toast('Կոդը սխալ է։ Փորձեք նորից։', 'error');
+                        return;
+                    }
+                    const st = this.loginTargetStudent;
+                    this.loginTargetStudent = null;
+                    this.session = { role: 'student', user: st };
+                    this.screen = 'student-app';
+                    this.toast(`Բարի գալուստ, ${st.fullName}։`, 'success');
+                    this.render();
+                });
+
+                document.getElementById('quick-add-student-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const fullName = document.getElementById('qa-st-name').value.trim();
+                    const code = document.getElementById('qa-st-code').value.trim();
+                    if (!fullName || !code) return;
+
+                    const newSt = {
+                        id: 'st_' + Date.now(),
+                        fullName,
+                        className: this.selectedStudentClass,
+                        code
+                    };
+                    this.db.students.push(newSt);
+                    this.saveDB();
+
+                    this.session = { role: 'student', user: newSt };
+                    this.screen = 'student-app';
+                    this.toast(`Բարի գալուստ, ${fullName}։ Ձեր անունը պահպանվեց ցուցակում։`, 'success');
+                    this.render();
+                });
+            }
+
+            // =========================================================
+            // 3Գ. ԱՇԱԿԵՐՏԻ ԱՆՁՆԱԿԱՆ ԷՋ, ԱՇԽԱՏԱՆՔԻ ԼՈՒԾՈՒՄ ԵՎ AI ՍՏՈՒԳՈՒՄ
+            // =========================================================
+            renderStudentDashboard() {
+                const student = this.session.user;
+
+                if (this.lastResultReport) {
+                    return this.renderStudentResultAnalysis(this.lastResultReport);
+                }
+
+                if (this.activeExam) {
+                    return this.renderStudentNotebookExam(student, this.activeExam);
+                }
+
+                const myHistory = this.db.submissions.filter(s => s.studentId === student.id);
+                const classActiveWorks = this.db.works.filter(w => w.grade === student.className);
+
+                return `
+                <div class="w-full fade-in space-y-6">
+                    <!-- Student Profile Header -->
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300 flex items-center gap-4">
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-burgundy-800 text-gold-400 font-serif text-2xl font-bold flex items-center justify-center shrink-0">
+                            ${this.esc(student.fullName.charAt(0))}
+                        </div>
+                        <div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-burgundy-950">${this.esc(student.fullName)}</h1>
+                            <p class="text-sm text-burgundy-800 font-bold mt-0.5">${this.esc(student.className)} դասարան</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <!-- Enter 4-Digit Code OR Pick Class Active Work -->
+                        <div class="lg:col-span-5 bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300 space-y-5">
+                            <div>
+                                <h2 class="text-lg font-extrabold text-burgundy-900">Սկսել աշխատանքը</h2>
+                                <p class="text-xs text-ink/65 mt-1">
+                                    Մուտքագրեք ուսուցչի տված 4-նիշ կոդը կամ ընտրեք ձեր դասարանի ակտիվ աշխատանքը։
+                                </p>
+                            </div>
+
+                            <form id="start-by-4digit-form" class="space-y-3">
+                                <input type="text" id="inp-4digit-code" maxlength="4" required placeholder="4-նիշ կոդ (օր.՝ 4829)"
+                                    class="w-full px-4 py-3.5 rounded-2xl bg-cream-100 border border-cream-300 focus:bg-white focus:border-burgundy-800 outline-none text-center font-mono text-2xl font-extrabold tracking-widest text-burgundy-950">
+                                <button type="submit"
+                                    class="w-full py-3.5 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-sm transition shadow-md">
+                                    Բացել տետրը →
+                                </button>
+                            </form>
+
+                            ${classActiveWorks.length > 0 ? `
+                                <div class="pt-4 border-t border-cream-200 space-y-2.5">
+                                    <span class="text-xs font-extrabold text-burgundy-900 block">
+                                        ${this.esc(student.className)} դասարանին ուղարկված աշխատանքներ
+                                    </span>
+                                    ${classActiveWorks.slice().reverse().map(w => `
+                                        <button type="button" onclick="app.startExamByWorkId('${w.id}')"
+                                            class="w-full p-3.5 rounded-2xl bg-cream-100 hover:bg-burgundy-800 border border-cream-300 text-left group transition flex items-center justify-between">
+                                            <div>
+                                                <div class="font-bold text-burgundy-950 group-hover:text-white text-sm">${this.esc(w.subject)} — «${this.esc(w.topic)}»</div>
+                                                <span class="text-[11px] text-ink/60 group-hover:text-cream-200">${this.esc(w.workType)} • Կոդ՝ ${w.code4}</span>
+                                            </div>
+                                            <span class="px-3 py-1.5 rounded-xl bg-burgundy-800 group-hover:bg-gold-400 text-white group-hover:text-burgundy-950 text-xs font-extrabold">
+                                                Սկսել →
+                                            </span>
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Student Previous Grades -->
+                        <div class="lg:col-span-7 bg-cream-50 rounded-3xl p-6 sm:p-7 shadow-sm border border-cream-300">
+                            <h2 class="text-lg font-extrabold text-burgundy-900 mb-4">Իմ գնահատականները</h2>
+
+                            ${myHistory.length === 0 ? `
+                                <div class="p-8 text-center rounded-2xl bg-cream-100 border border-cream-200 text-sm text-ink/60">
+                                    Դուք դեռևս կատարած աշխատանքներ չունեք։
+                                </div>
+                            ` : `
+                                <div class="space-y-3">
+                                    ${myHistory.slice().reverse().map(item => `
+                                        <div class="p-4 rounded-2xl bg-cream-100 border border-cream-300 flex items-center justify-between gap-4">
+                                            <div>
+                                                <div class="flex items-center gap-2 flex-wrap mb-1">
+                                                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-burgundy-100 text-burgundy-900">
+                                                        ${this.esc(item.workType)}
+                                                    </span>
+                                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-white border border-cream-300">
+                                                        Տարբերակ ${this.esc(item.variant)}
+                                                    </span>
+                                                    <span class="text-xs text-ink/60">${item.date}</span>
+                                                </div>
+                                                <div class="font-bold text-ink text-sm sm:text-base">
+                                                    ${this.esc(item.subject)} — «${this.esc(item.topic)}»
+                                                </div>
+                                            </div>
+                                            <div class="text-right shrink-0 bg-white px-4 py-2 rounded-xl border border-cream-300">
+                                                <span class="block text-[10px] text-ink/60 font-bold">Գնահատական</span>
+                                                <span class="text-xl font-extrabold text-burgundy-900">${item.grade10} <span class="text-xs font-normal text-ink/50">/ 10</span></span>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            renderStudentNotebookExam(student, exam) {
+                const w = exam.work;
+                const questions = w.variantsMap[exam.assignedVariant] || [];
+                const mins = String(Math.floor(exam.remainingSec / 60)).padStart(2, '0');
+                const secs = String(exam.remainingSec % 60).padStart(2, '0');
+
+                return `
+                <div class="max-w-3xl mx-auto w-full fade-in space-y-6">
+                    <!-- Timer & Anti-Cheat Status Bar -->
+                    <div class="bg-cream-50 rounded-2xl p-4 shadow-sm border border-cream-300 flex items-center justify-between gap-3 sticky top-20 z-30">
+                        <span id="anticheat-badge" class="px-3 py-1 rounded-full ${exam.tabSwitches === 0 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-100 text-rose-900 border-rose-300'} border text-xs font-extrabold">
+                            ${exam.tabSwitches === 0 ? '🛡️ Պաշտպանված ռեժիմ (մի՛ լքեք էջը)' : `⚠️ Դուրս է եկել ծրագրից (${exam.tabSwitches} անգամ)`}
+                        </span>
+
+                        <div class="flex items-center gap-2 bg-burgundy-900 text-gold-400 px-4 py-1.5 rounded-xl font-mono font-extrabold text-base shadow-xs">
+                            <span>⏱ Մնաց՝</span>
+                            <span id="exam-timer-display">${mins}:${secs}</span>
+                        </div>
+                    </div>
+
+                    <!-- Notebook Header -->
+                    <div class="notebook-cover rounded-3xl p-6 sm:p-8 shadow-md border border-cream-300">
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                            <span class="px-3.5 py-1 rounded-full bg-burgundy-800 text-gold-400 text-xs font-bold">
+                                ${this.esc(w.workType)}
+                            </span>
+                            <span class="px-4 py-1 rounded-xl bg-burgundy-100 text-burgundy-950 font-extrabold text-sm border border-burgundy-200">
+                                Տարբերակ ${this.esc(exam.assignedVariant)}
+                            </span>
+                        </div>
+
+                        <h1 class="font-serif text-2xl font-bold text-burgundy-950 mb-4">
+                            ${this.esc(w.subject)} • «${this.esc(w.topic)}»
+                        </h1>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-cream-100 p-3 rounded-xl border border-cream-300">
+                                <span class="text-ink/60 block">Աշակերտ</span>
+                                <strong class="text-ink text-sm">${this.esc(student.fullName)}</strong>
+                            </div>
+                            <div class="bg-cream-100 p-3 rounded-xl border border-cream-300">
+                                <span class="text-ink/60 block">Դասարան</span>
+                                <strong class="text-burgundy-900 text-sm">${this.esc(student.className)}</strong>
+                            </div>
+                            <div class="bg-cream-100 p-3 rounded-xl border border-cream-300">
+                                <span class="text-ink/60 block">Ամսաթիվ</span>
+                                <strong class="text-ink text-sm">${w.date}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questions -->
+                    <form id="student-exam-submit-form" class="space-y-5">
+                        ${questions.map((q, qIdx) => `
+                            <div class="bg-cream-50 rounded-3xl p-6 shadow-sm border border-cream-300 space-y-4">
+                                <h3 class="font-bold text-ink text-sm sm:text-base leading-relaxed">
+                                    <span class="text-burgundy-800 font-extrabold mr-1.5">${qIdx + 1}.</span> ${this.esc(q.text)}
+                                </h3>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    ${q.options.map((opt, oIdx) => `
+                                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-cream-100 hover:bg-burgundy-50 border border-cream-300 cursor-pointer transition has-[:checked]:border-burgundy-800 has-[:checked]:bg-burgundy-50">
+                                            <input type="radio" name="ans_${q.id}" value="${oIdx}" class="w-4 h-4 accent-burgundy-800">
+                                            <span class="text-sm font-medium text-ink">${this.esc(opt)}</span>
+                                        </label>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+
+                        <div class="flex justify-end pt-2">
+                            <button type="submit"
+                                class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-extrabold text-base shadow-lg transition">
+                                Ավարտել և ուղարկել AI ստուգման ✓
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                `;
+            }
+
+            renderStudentResultAnalysis(report) {
+                return `
+                <div class="max-w-3xl mx-auto w-full fade-in space-y-6">
+                    <div class="bg-burgundy-900 text-white rounded-3xl p-7 sm:p-9 shadow-xl text-center">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-burgundy-800 text-gold-400 text-xs font-bold mb-3">
+                            AI ՍՏՈՒԳՈՒՄՆ ԱՎԱՐՏՎԱԾ Է • ՏԱՐԲԵՐԱԿ ${this.esc(report.variant)}
+                        </span>
+                        <h1 class="font-serif text-3xl font-bold mb-2">
+                            Ձեր գնահատականը՝ ${report.grade10} / 10
+                        </h1>
+                        <p class="text-cream-200 text-sm">
+                            Ճիշտ պատասխաններ՝ ${report.correctCount} / ${report.totalQuestions} (${report.score}/${report.maxScore} միավոր)։ Արդյունքն ուղարկվեց ուսուցչի մատյան։
+                        </p>
+                    </div>
+
+                    <div class="bg-cream-50 rounded-3xl p-6 sm:p-8 shadow-sm border border-cream-300 space-y-4">
+                        <h2 class="text-lg font-extrabold text-burgundy-900 border-b border-cream-200 pb-3">
+                            Պատասխանների վերլուծություն
+                        </h2>
+
+                        ${report.items.map((it, idx) => `
+                            <div class="p-4 sm:p-5 rounded-2xl border ${it.isCorrect ? 'bg-emerald-50/50 border-emerald-300' : 'bg-rose-50/50 border-rose-300'} space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="font-bold text-ink text-sm">${idx + 1}. ${this.esc(it.questionText)}</p>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold shrink-0 ${it.isCorrect ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white'}">
+                                        ${it.isCorrect ? '✓ Ճիշտ է' : '✕ Սխալ է'}
+                                    </span>
+                                </div>
+                                <div class="text-xs sm:text-sm space-y-1">
+                                    <p>Ձեր պատասխանը՝ <strong class="${it.isCorrect ? 'text-emerald-800' : 'text-rose-800'}">${this.esc(it.studentAnswerText)}</strong></p>
+                                    ${!it.isCorrect ? `<p class="text-emerald-900">Ճիշտ պատասխանը՝ <strong>${this.esc(it.correctAnswerText)}</strong></p>` : ''}
+                                    <p class="text-ink/75 bg-white p-2.5 rounded-xl border border-cream-300 mt-1.5 text-xs">
+                                        <strong>💡 Բացատրություն.</strong> ${this.esc(it.explanation)}
+                                    </p>
+                                </div>
+                            </div>
+                        `).join('')}
+
+                        <div class="pt-3 flex justify-end">
+                            <button onclick="app.closeResultAnalysis()"
+                                class="px-7 py-3 rounded-2xl bg-burgundy-800 hover:bg-burgundy-900 text-white font-bold text-sm transition">
+                                Վերադառնալ իմ էջ →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            closeResultAnalysis() {
+                this.lastResultReport = null;
+                this.render();
+            }
+
+            startExamByWorkId(workId) {
+                const work = this.db.works.find(w => w.id === workId);
+                if (!work) return;
+                this.beginExamWithWork(work);
+            }
+
+            beginExamWithWork(work) {
+                const availableVariants = Object.keys(work.variantsMap);
+                const ptr = work.nextVariantPtr || 0;
+                const assignedVariant = availableVariants[ptr % availableVariants.length];
+                work.nextVariantPtr = ptr + 1;
+                this.saveDB();
+
+                this.activeExam = {
+                    work,
+                    assignedVariant,
+                    startTime: Date.now(),
+                    tabSwitches: 0,
+                    exitTimestamps: [],
+                    remainingSec: 40 * 60
+                };
+                this.startExamTimer();
+                this.toast(`Ձեզ տրամադրվեց «Տարբերակ ${assignedVariant}»-ը։ Հաջողություն։`, 'info');
+                this.render();
+            }
+
+            startExamTimer() {
+                this.stopExamTimer();
+                this.timerInterval = setInterval(() => {
+                    if (!this.activeExam) {
+                        this.stopExamTimer();
+                        return;
+                    }
+                    this.activeExam.remainingSec -= 1;
+                    const el = document.getElementById('exam-timer-display');
+                    if (el) {
+                        const m = String(Math.max(0, Math.floor(this.activeExam.remainingSec / 60))).padStart(2, '0');
+                        const s = String(Math.max(0, this.activeExam.remainingSec % 60)).padStart(2, '0');
+                        el.textContent = `${m}:${s}`;
+                    }
+                    if (this.activeExam.remainingSec <= 0) {
+                        this.stopExamTimer();
+                        this.toast('Ժամանակն ավարտվեց։ Աշխատանքն ուղարկվում է։', 'info');
+                        this.completeStudentExam();
+                    }
+                }, 1000);
+            }
+
+            stopExamTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            completeStudentExam() {
+                if (!this.activeExam) return;
+                this.stopExamTimer();
+                this.closeAntiCheatModal();
+
+                const exam = this.activeExam;
+                const w = exam.work;
+                const questions = w.variantsMap[exam.assignedVariant] || [];
+                const form = document.getElementById('student-exam-submit-form');
+
+                let correctCount = 0;
+                const totalQuestions = questions.length;
+                const maxScore = totalQuestions * 2;
+                const items = [];
+
+                questions.forEach(q => {
+                    const checked = form ? form.querySelector(`input[name="ans_${q.id}"]:checked`) : null;
+                    const chosenIdx = checked ? Number(checked.value) : -1;
+                    const isCorrect = chosenIdx === q.correctIndex;
+                    if (isCorrect) correctCount++;
+
+                    items.push({
+                        questionText: q.text,
+                        studentAnswerText: chosenIdx >= 0 ? q.options[chosenIdx] : 'Նշված չէ',
+                        correctAnswerText: q.options[q.correctIndex],
+                        isCorrect,
+                        explanation: q.explanation
+                    });
+                });
+
+                const score = correctCount * 2;
+                const grade10 = Math.max(1, Math.round((correctCount / totalQuestions) * 10));
+
+                const aiReview = correctCount === totalQuestions
+                    ? `Գերազանց աշխատանք. բոլոր ${totalQuestions} հարցերին տրվել են ճիշտ պատասխաններ։`
+                    : `Աշակերտը ճիշտ է պատասխանել ${totalQuestions} հարցից ${correctCount}-ին։ Առաջարկվող գնահատականը՝ ${grade10} բալ։`;
+
+                const student = this.session.user;
+                const submission = {
+                    id: 'sub_' + Date.now(),
+                    studentId: student.id,
+                    studentName: student.fullName,
+                    className: student.className,
+                    workCode: w.code4,
+                    workType: w.workType,
+                    subject: w.subject,
+                    topic: w.topic,
+                    variant: exam.assignedVariant,
+                    date: new Date().toISOString().split('T')[0],
+                    score,
+                    maxScore,
+                    grade10,
+                    aiReview,
+                    approvedByTeacher: false,
+                    tabSwitches: exam.tabSwitches,
+                    exitTimestamps: exam.exitTimestamps || []
+                };
+
+                this.db.submissions.push(submission);
+                this.saveDB();
+
+                this.lastResultReport = {
+                    variant: exam.assignedVariant,
+                    correctCount,
+                    totalQuestions,
+                    score,
+                    maxScore,
+                    grade10,
+                    items
+                };
+                this.activeExam = null;
+                this.render();
+            }
+
+            bindStudentDashboardEvents() {
+                document.getElementById('start-by-4digit-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const code4 = document.getElementById('inp-4digit-code').value.trim();
+                    const work = this.db.works.find(w => w.code4 === code4);
+                    if (!work) {
+                        this.toast('Այդ 4-նիշ կոդով աշխատանք չի գտնվել։ Ստուգեք կոդը։', 'error');
+                        return;
+                    }
+                    this.beginExamWithWork(work);
+                });
+
+                document.getElementById('student-exam-submit-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.completeStudentExam();
+                });
+            }
+
+            esc(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
         }
-      }
-    }
 
-    function getRank(finalScore, acc) {
-      if (finalScore >= 1300 && acc >= 92) return "🏆 Հայերենի գերազանցիկ տպող";
-      if (finalScore >= 850) return "🥇 Վարպետ արագատիպ";
-      if (finalScore >= 450) return "🥈 Առաջադեմ աշակերտ";
-      if (finalScore >= 150) return "🥉 Վստահ սկսնակ";
-      return "🌱 Առաջին քայլեր";
-    }
-
-    function spawnWord() {
-      if (!isRunning) return;
-      const stage = STAGES[currentStageIdx];
-      const pool = stage.items;
-      const available = pool.filter(w => !activeWords.some(aw => aw.text === w));
-      const text = available.length > 0
-        ? available[Math.floor(Math.random() * available.length)]
-        : pool[Math.floor(Math.random() * pool.length)];
-
-      const el = document.createElement('div');
-      el.className = 'falling-item';
-      el.innerHTML = `<span class="typed-part"></span><span class="remaining-part">${text}</span>`;
-      arena.appendChild(el);
-
-      const arenaWidth = arena.clientWidth || 750;
-      const itemWidth = el.offsetWidth || 80;
-      const maxX = Math.max(30, arenaWidth - itemWidth - 20);
-      const x = Math.max(15, Math.floor(Math.random() * maxX));
-      el.style.left = `${x}px`;
-      el.style.top = `-45px`;
-
-      const dynamicBoost = Math.min(0.85, score / 1800);
-      const speed = stage.baseSpeed + dynamicBoost + (Math.random() * 0.15);
-
-      activeWords.push({
-        text,
-        typed: "",
-        x,
-        y: -45,
-        speed,
-        el
-      });
-    }
-
-    function resetSpawner() {
-      clearInterval(spawnTimerId);
-      const stage = STAGES[currentStageIdx];
-      const interval = Math.max(1100, stage.spawnInterval - Math.floor(score / 4));
-      spawnTimerId = setInterval(spawnWord, interval);
-    }
-
-    function gameLoop() {
-      if (!isRunning) return;
-
-      const limitY = (arena.clientHeight || 440) - 48;
-
-      for (let i = activeWords.length - 1; i >= 0; i--) {
-        const item = activeWords[i];
-        item.y += item.speed;
-        item.el.style.top = `${item.y}px`;
-
-        if (item.y >= limitY) {
-          sfx.miss();
-          if (lockedWord === item) {
-            lockedWord = null;
-          }
-          item.el.remove();
-          activeWords.splice(i, 1);
-          lives--;
-          updateStatsUI();
-
-          if (lives <= 0) {
-            endGame();
-            return;
-          }
-        }
-      }
-
-      animFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (!isRunning) return;
-      if (e.ctrlKey || e.altKey || e.metaKey) return;
-      if (e.key.length !== 1) return;
-
-      if (e.key === ' ') e.preventDefault();
-
-      const char = e.key;
-      totalKeystrokes++;
-
-      if (lockedWord) {
-        const expectedChar = lockedWord.text[lockedWord.typed.length];
-        if (char === expectedChar) {
-          handleCorrectChar(lockedWord, char);
-        } else {
-          handleWrongChar(lockedWord);
-        }
-      } else {
-        // ՈՒՂՂՎԱԾ ՀԱՏՎԱԾ՝ ստուգում է բառի առաջին տառը (w.text[0] === char)
-        const candidates = activeWords
-          .filter(w => w.text[0] === char)
-          .sort((a, b) => b.y - a.y);
-
-        if (candidates.length > 0) {
-          lockedWord = candidates[0];
-          lockedWord.el.classList.add('active-target');
-          handleCorrectChar(lockedWord, char);
-        } else {
-          sfx.error();
-          updateStatsUI();
-        }
-      }
-    });
-
-    function handleCorrectChar(wordObj, char) {
-      correctKeystrokes++;
-      wordObj.typed += char;
-      sfx.typeOk();
-
-      const rem = wordObj.text.slice(wordObj.typed.length);
-      wordObj.el.innerHTML = `<span class="typed-part">${wordObj.typed}</span><span class="remaining-part">${rem}</span>`;
-
-      if (wordObj.typed === wordObj.text) {
-        sfx.wordDone();
-        const points = wordObj.text.length * 10 + (currentStageIdx * 5);
-        score += points;
-        completedCount++;
-
-        wordObj.el.remove();
-        activeWords = activeWords.filter(w => w !== wordObj);
-        lockedWord = null;
-
-        checkStageProgression();
-      }
-      updateStatsUI();
-    }
-
-    function handleWrongChar(wordObj) {
-      sfx.error();
-      wordObj.el.classList.remove('shake');
-      void wordObj.el.offsetWidth;
-      wordObj.el.classList.add('shake');
-      updateStatsUI();
-    }
-
-    function startGame() {
-      // Հեռացնել ֆոկուսը կոճակից, որպեսզի Space սեղմելիս նորից չսեղմվի կոճակը
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-
-      activeWords.forEach(w => w.el.remove());
-      activeWords = [];
-      lockedWord = null;
-
-      score = 0;
-      lives = 5;
-      currentStageIdx = 0;
-      totalKeystrokes = 0;
-      correctKeystrokes = 0;
-      completedCount = 0;
-      elapsedSeconds = 0;
-      isRunning = true;
-
-      document.getElementById('start-overlay').classList.add('hidden');
-      document.getElementById('gameover-overlay').classList.add('hidden');
-      document.getElementById('copy-msg').textContent = '';
-
-      updateStatsUI();
-      timeEl.textContent = "00:00";
-      showBanner(STAGES[0].banner);
-
-      sfx.init();
-      spawnWord();
-      resetSpawner();
-
-      clearInterval(clockTimerId);
-      clockTimerId = setInterval(() => {
-        elapsedSeconds++;
-        timeEl.textContent = formatTime(elapsedSeconds);
-      }, 1000);
-
-      cancelAnimationFrame(animFrameId);
-      animFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    function endGame() {
-      isRunning = false;
-      clearInterval(spawnTimerId);
-      clearInterval(clockTimerId);
-      cancelAnimationFrame(animFrameId);
-
-      const playerName = document.getElementById('player-name').value.trim() || "Անանուն աշակերտ";
-      const acc = totalKeystrokes === 0 ? 100 : Math.round((correctKeystrokes / totalKeystrokes) * 100);
-      const rank = getRank(score, acc);
-
-      document.getElementById('res-name').textContent = playerName;
-      document.getElementById('res-score').textContent = score;
-      document.getElementById('res-time').textContent = formatTime(elapsedSeconds);
-      document.getElementById('res-acc').textContent = `${acc}%`;
-      document.getElementById('res-words').textContent = completedCount;
-      document.getElementById('res-level').textContent = STAGES[currentStageIdx].name;
-      document.getElementById('rank-text').textContent = rank;
-
-      document.getElementById('gameover-overlay').classList.remove('hidden');
-    }
-
-    document.getElementById('start-btn').addEventListener('click', startGame);
-    document.getElementById('play-again-btn').addEventListener('click', startGame);
-    document.getElementById('restart-btn').addEventListener('click', startGame);
-
-    document.getElementById('player-name').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        startGame();
-      }
-    });
-
-    document.getElementById('sound-btn').addEventListener('click', (e) => {
-      sfx.enabled = !sfx.enabled;
-      e.target.textContent = sfx.enabled ? "🔊 Ձայնը՝ Միացված" : "🔇 Ձայնը՝ Անջատված";
-      e.target.blur();
-    });
-
-    document.getElementById('copy-result-btn').addEventListener('click', () => {
-      const name = document.getElementById('res-name').textContent;
-      const finalScore = document.getElementById('res-score').textContent;
-      const time = document.getElementById('res-time').textContent;
-      const acc = document.getElementById('res-acc').textContent;
-      const rank = document.getElementById('rank-text').textContent;
-
-      const shareText =
-        `⌨️ ԱՐԱԳԱՏԻՊ • Մրցույթի արդյունք\n` +
-        `👤 Մասնակից՝ ${name}\n` +
-        `⭐ Միավոր՝ ${finalScore}\n` +
-        `⏱ Ժամանակ՝ ${time} | 🎯 Ճշտություն՝ ${acc}\n` +
-        `${rank}\n` +
-        `👉 Փորձիր գերազանցել իմ արդյունքը՝ ${window.location.href}`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareText).then(() => {
-          document.getElementById('copy-msg').textContent = "✅ Արդյունքը պատճենվեց։ Կարող ես տեղադրել (Paste) դասարանի խմբում։";
+        let app;
+        window.addEventListener('DOMContentLoaded', () => {
+            app = new ElTetrApp();
         });
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = shareText;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        document.getElementById('copy-msg').textContent = "✅ Արդյունքը պատճենվեց։";
-      }
-    });
-  </script>
+    </script>
 </body>
 </html>
